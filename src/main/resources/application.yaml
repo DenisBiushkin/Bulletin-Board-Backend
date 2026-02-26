@@ -1,35 +1,10 @@
 server:
-  port: 8081
-db:
-  name: postgres
-  password: qwerty
-  url: jdbc:postgresql://localhost:5432
-  hosts: localhost,127.0.0.1
-  driver-class-name: org.postgresql.Driver
-  pool:
-      size: 12
-      timeout: 10
-  pools:
-    - size: 1
-      timeout: 20
-    - size: 2
-      timeout: 22
-    - size: 3
-      timeout: 26
-
+  port: 8084
 spring:
-  mvc:
-    view:
-      prefix: /WEB-INF/jsp/
-      suffix: .jsp
-  main:
-    lazy-initialization: false
-
-
   profiles:
     active: prod
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres1
+    url: jdbc:postgresql://localhost:5432/education
     username: postgres
     password: qwerty
     driver-class-name: org.postgresql.Driver
@@ -44,6 +19,3 @@ logging:
   level:
     #root: INFO
     com.example.Spring_starter.database.repository.CompanyRepository: INFO
-  file:
-    name: springStarterLog
-    path: /
