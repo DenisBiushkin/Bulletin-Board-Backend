@@ -1,0 +1,21 @@
+server:
+  port: 8084
+spring:
+  profiles:
+    active: prod
+  datasource:
+    url: jdbc:postgresql://localhost:5432/education
+    username: postgres
+    password: qwerty
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        hbm2ddl:
+          auto: validate
+logging:
+  level:
+    #root: INFO
+    com.example.Spring_starter.database.repository.CompanyRepository: INFO
