@@ -55,4 +55,17 @@ public class UserEntity {
     @OneToMany(mappedBy = "user")
     @Builder.Default
     private List<AdvertisementEntity> advertisements = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+        lastSeen = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
 }
