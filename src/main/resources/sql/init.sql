@@ -20,14 +20,21 @@ create table bulletin_board.users(
 drop table bulletin_board.categories;
 
 --Adjacency List
+--Materialized Path
 --Мигрировать потoм на Nested Sets
+drop  table bulletin_board.categories cascade ;
 create table bulletin_board.categories(
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) not null,
-    parent_id BIGINT NOT NULL  REFERENCES bulletin_board.categories(id),
-    level INTEGER DEFAULT 1,
+    --Adjacency List
+    parent_id BIGINT REFERENCES bulletin_board.categories(id),
+    --Materialized Path
+    path Text not null ,
+    slug VARCHAR(255) not null ,
+    level INTEGER not null DEFAULT 1,
     sort_order INTEGER,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (slug,parent_id)
 );
 CREATE INDEX idx_category_parent_id ON bulletin_board.categories(parent_id);
 

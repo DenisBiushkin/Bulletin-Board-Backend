@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +30,15 @@ public class CategoriesEntity {
     @Column(name = "sort_order")
     private Integer sortOrder;
 
+    @Column(name = "path",nullable = false)
+    private String path;
+
+    @Column(name = "slug",nullable = false)
+    private String slug;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
     //надо будет разобраться
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
@@ -37,5 +47,10 @@ public class CategoriesEntity {
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<CategoriesEntity> children = new ArrayList<>();
 
+
+    @PrePersist
+    private void  prePersist(){
+        createdAt = LocalDateTime.now();
+    }
 
 }

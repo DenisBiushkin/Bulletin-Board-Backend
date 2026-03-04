@@ -34,9 +34,10 @@ public class ApiResponse<T>{
         return apiResponse;
     }
 
-    public static <T> ApiResponse<T> error(String message) {
+    public static <T> ApiResponse<T> error(String message ) {
         ApiResponse<T> apiResponse = new ApiResponse<>();
         apiResponse.setSuccess(false);
+        apiResponse.setMessage(message);
         apiResponse.setSuccess(Boolean.FALSE);
         return apiResponse;
     }

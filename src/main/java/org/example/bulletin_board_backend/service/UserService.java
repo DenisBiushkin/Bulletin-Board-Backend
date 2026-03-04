@@ -2,11 +2,10 @@ package org.example.bulletin_board_backend.service;
 
 
 import org.example.bulletin_board_backend.dto.request.UserRequest;
-import org.example.bulletin_board_backend.dto.response.UserDto;
+import org.example.bulletin_board_backend.dto.response.UserResponseDto;
 import org.example.bulletin_board_backend.entity.UserEntity;
 import org.example.bulletin_board_backend.mapper.UserMapper;
 import org.example.bulletin_board_backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -29,16 +28,16 @@ public class UserService implements UserDetailsService {
         this.userMapper = userMapper;
     }
 
-    public List<UserDto> getAll(){
+    public List<UserResponseDto> getAll(){
 
         return userRepository.findAll().stream().map(userMapper::toDto).toList();
     }
 
-    public Optional<UserDto> getById(Long id){
+    public Optional<UserResponseDto> getById(Long id){
         return userRepository.findById(id).map(userMapper::toDto);
     }
 
-    public UserDto create(UserRequest userRequest){
+    public UserResponseDto create(UserRequest userRequest){
         UserEntity userEntity = UserEntity.builder()
                 .username(userRequest.getUsername())
                 .email(userRequest.getEmail())

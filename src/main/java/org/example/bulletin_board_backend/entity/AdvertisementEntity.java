@@ -57,4 +57,17 @@ public class AdvertisementEntity {
     @Builder.Default
     private List<CommentsEntity> comments = new ArrayList<>();
 
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+        this.viewsCount = 1;
+        this.status= AdvertisementStatus.ACTIVE;
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
 }
