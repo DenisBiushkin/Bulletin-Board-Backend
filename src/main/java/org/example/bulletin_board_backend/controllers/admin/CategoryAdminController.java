@@ -1,9 +1,11 @@
 package org.example.bulletin_board_backend.controllers.admin;
 
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.example.bulletin_board_backend.dto.ApiResponse;
+import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
 import org.example.bulletin_board_backend.dto.response.PagedResponseDto;
 import org.example.bulletin_board_backend.service.CategoryService;
@@ -14,6 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/categories")
+@Tag(name = "Контроллер администрирования категорий", description = "Позволяет администрировать категории")
 public class CategoryAdminController {
 
     final private CategoryService categoryService;
@@ -23,9 +26,17 @@ public class CategoryAdminController {
     }
 
     @PostMapping
-    public CategoryAdminDto createCategoryAdmin(@RequestBody CategoryAdminDto categoryAdminDto) {
-        throw  new UnsupportedOperationException("Not supported yet.");
+    public  ResponseEntity<ApiResponse<CategoryAdminDto>> createCategoryAdmin(@RequestBody CategoryAdminRequest categoryAdminRequest) {
+        CategoryAdminDto dto=categoryService.create(categoryAdminRequest);
+        return ResponseEntity.ok(ApiResponse.success(dto));
       //  return CategoryAdminDto.builder().name(categoryAdminDto.getName()).build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse> deleteCategoryAdmin(
+            @PathVariable("id") @Min(0) Long id) {
+        throw  new UnsupportedOperationException("Not supported yet.");
+
     }
 
     @GetMapping
@@ -36,7 +47,7 @@ public class CategoryAdminController {
         throw  new UnsupportedOperationException("Not supported yet.");
     }
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryAdminDto>> getCategoryById(
             @PathVariable("id") @Min(0) Long id
     ) {

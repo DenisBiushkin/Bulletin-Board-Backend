@@ -21,6 +21,8 @@ public class CategoryAdminDto {
     private String slug;
     private String path;
     private Integer sortOrder;
+    private Boolean active;
+    private Boolean hasChildrens;
     private LocalDateTime createdAt;
 
 }

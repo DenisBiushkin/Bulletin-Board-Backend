@@ -16,7 +16,6 @@ public class AdvertisementAdminController {
     @PostMapping
     public ResponseEntity<ApiResponse<CategoryAdminDto>> createCategoryAdmin(
             @RequestBody CategoryAdminRequest categoryAdminRequest) {
-
         return ResponseEntity.ok(ApiResponse.success(CategoryAdminDto.builder().build()));
     }
 }

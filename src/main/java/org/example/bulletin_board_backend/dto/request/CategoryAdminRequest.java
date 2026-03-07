@@ -14,16 +14,14 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CategoryAdminRequest {
 
+    private Long parentId;
+
     @NotNull
     @NotBlank
     private String categoryName;
-
-    private Long parentId;
 
     @NotNull
     @NotBlank
     private String slug;
 
-    @NotNull
-    private Integer sortOrder;
 }

@@ -1,6 +1,7 @@
 package org.example.bulletin_board_backend.controllers.all;
 
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.example.bulletin_board_backend.dto.ApiResponse;
@@ -17,6 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/public/advertisements")
+@Tag(name = "Администраторский контроллер объявлений", description = "Позволяет получать/редактировать расширенную информацию")
 public class AdvertisementController {
 
     private final AdvertisementService  advertisementService;

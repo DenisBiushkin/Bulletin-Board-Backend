@@ -41,16 +41,23 @@ public class CategoriesEntity {
 
     //надо будет разобраться
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id")
+    @JoinColumn(name = "parent_id", nullable = true)
     private CategoriesEntity parent;
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<CategoriesEntity> children = new ArrayList<>();
 
+    public void addParent(CategoriesEntity parent){
+        this.parent = parent;
+    }
 
     @PrePersist
     private void  prePersist(){
         createdAt = LocalDateTime.now();
     }
 
+    public void addChild(CategoriesEntity saved) {
+        children.add(saved);
+        saved.setParent(this);
+    }
 }
