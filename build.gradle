@@ -23,6 +23,10 @@ configurations {
 repositories {
     mavenCentral()
 }
+ext {
+    testcontainersVersion = '1.19.8'
+
+}
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
@@ -36,6 +40,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
 
     //postgres Driver
     implementation 'org.postgresql:postgresql'
@@ -47,6 +52,9 @@ dependencies {
 
     //validation
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Testcontainers для конкретных баз данных
+    testImplementation "org.testcontainers:postgresql:${testcontainersVersion}"
 
 
 }

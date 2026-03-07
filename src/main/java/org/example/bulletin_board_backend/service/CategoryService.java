@@ -19,7 +19,7 @@ import java.util.List;
 @Slf4j
 public class CategoryService {
     private final CategoryAdminMapper categoryAdminMapper;
-    private AdvertisementCategoryRepository categoryRepository;
+    private final AdvertisementCategoryRepository categoryRepository;
 
     public  CategoryService(AdvertisementCategoryRepository categoryRepository, CategoryAdminMapper categoryAdminMapper) {
         this.categoryRepository = categoryRepository;
@@ -47,7 +47,7 @@ public class CategoryService {
         if(categoryRepository.existsByName(name)) {
             throw  new IllegalArgumentException("Category With Name"+name+"already exists");
         }
-        if (categoryRepository.existsByName(slug)) {
+        if (categoryRepository.existsBySlug(slug)) {
             throw  new IllegalArgumentException("Category With Slug"+slug+"already exists");
         }
     }
@@ -91,7 +91,7 @@ public class CategoryService {
 
     //сжечь
     public CategoryResponseDto getCategoryById(Long categoryId) {
-        CategoriesEntity categoryEntity = categoryRepository.findByIdFetch(categoryId).orElseThrow(
+        CategoriesEntity categoryEntity = categoryRepository.findById(categoryId).orElseThrow(
                 ()->new RuntimeException("Такой категории не существует")
         );
         return toDto(categoryEntity);

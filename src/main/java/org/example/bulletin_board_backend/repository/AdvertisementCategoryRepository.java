@@ -42,4 +42,5 @@ public interface AdvertisementCategoryRepository extends JpaRepository<Categorie
     )
     List<CategoriesEntity> findByPathFist(@Param("segment") Long parentId);
 
+    boolean existsBySlug(String slug);
 }
