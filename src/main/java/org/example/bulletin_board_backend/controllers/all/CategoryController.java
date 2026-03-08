@@ -1,6 +1,7 @@
 package org.example.bulletin_board_backend.controllers.all;
 
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 import org.example.bulletin_board_backend.dto.ApiResponse;
@@ -30,6 +31,7 @@ public class CategoryController {
     //получить дерево начиная с {id}
     //tree — это не ресурс, а представление данных
     @GetMapping("/tree")
+    @Operation(summary = "Получение дерева категорий с заданной глубиной", description = "Метод не реализован")
     public ResponseEntity<ApiResponse<CategoryTreeResponseDto>> getCategoryTree(
             @RequestParam(value = "depth",defaultValue = "3") @Min(1) Integer treeDepth
     ) {
@@ -39,15 +41,18 @@ public class CategoryController {
 
     //в query id не пихают т.к не REST style
     @GetMapping("/{id}/tree")
-    public ResponseEntity<ApiResponse<CategoryTreeResponseDto>> getCategoryTreeByStartId(
-            @RequestParam(value = "depth",defaultValue = "3") @Min(1) Integer treeDepth
+    @Operation(summary = "Получение дерева конкретной категорий с заданной глубиной", description = "Метод не реализован")
+    public ResponseEntity<ApiResponse<List<CategoryTreeResponseDto> >> getCategoryTreeByStartId(
+            @PathVariable("id")  @Min(1) Long categoryId,
+            @RequestParam(value = "depth",defaultValue = "3") @Min(1) Long treeDepth
     ){
-        throw  new UnsupportedOperationException("Not supported yet.");
-
+        List<CategoryTreeResponseDto> treeCategoryList = categoryService.getTreeCategoriesByIdAndDepth(categoryId,treeDepth);
+        return ResponseEntity.ok(ApiResponse.success(treeCategoryList));
     }
 
 
     @GetMapping("/{id}")
+    @Operation(summary = "Получение категории по Id", description = "В ответе возвращается объект CategoryResponseDto")
     public ResponseEntity<ApiResponse<CategoryResponseDto>> getCategoryById(
             @PathVariable("id")  @Min(1) Long categoryId
     ){
@@ -59,6 +64,7 @@ public class CategoryController {
     //hasChildren всегда Null-Baaaad
     //APROVED
     @GetMapping("/{id}/children")
+    @Operation(summary = "Получение потомков категории первого уровня", description = "В ответе возвращается список объектов CategoryResponseDto")
     public ResponseEntity<ApiResponse<List<CategoryResponseDto>>>  getCategoryChildrenByParentId(
             @PathVariable("id")  @Min(1) Long categoryId
     ){
@@ -69,6 +75,7 @@ public class CategoryController {
     //APROVED
     //Хлебные крошки Транспорт->Aвтомобили->Легковые->Б/Y
     @GetMapping("/{id}/breadcrumbs")
+    @Operation(summary = "Получить навигационную цепочку по Id", description = "В ответе возвращается список объектов CategoryBreadCrumbDto")
     public ResponseEntity<ApiResponse<List<CategoryBreadCrumbDto>>> getCategoryBreadcrumbs(
             @PathVariable("id")  @Min(1) Long categoryId
     ){

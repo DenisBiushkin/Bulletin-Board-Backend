@@ -2,11 +2,14 @@ package org.example.bulletin_board_backend.service;
 
 
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.Min;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
+import org.example.bulletin_board_backend.dto.request.CategoryUpdateRequest;
 import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
 import org.example.bulletin_board_backend.dto.response.CategoryBreadCrumbDto;
 import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
+import org.example.bulletin_board_backend.dto.response.CategoryTreeResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.mapper.CategoryAdminMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
@@ -14,6 +17,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -89,7 +96,6 @@ public class CategoryService {
         return categoryAdminMapper.toDto(updated);
     }
 
-    //сжечь
     public CategoryResponseDto getCategoryById(Long categoryId) {
         CategoriesEntity categoryEntity = categoryRepository.findById(categoryId).orElseThrow(
                 ()->new RuntimeException("Такой категории не существует")
@@ -104,6 +110,53 @@ public class CategoryService {
 
     public List<CategoryBreadCrumbDto> getBreadCrumbsById(Long categoryId) {
         return categoryRepository.findParentChain(categoryId).stream().map(this::toBreadCrumbDto).toList();
+    }
+
+    public List<CategoryTreeResponseDto> getTreeCategoriesByIdAndDepth(
+            Long categoryId,
+            Long depth
+    ) {
+        List<CategoriesEntity> list = categoryRepository.findParentChain(11L);
+
+        //так то path уникальный
+        //но на всякий случай
+//        Map<String,CategoriesEntity> groupedByPathCategory= list.stream().collect(
+//                Collectors.toMap(
+//                        CategoriesEntity::getPath,  // ключ
+//                        Function.identity()         // значение
+//                )
+//        );
+        var categoreTree= CategoryTreeResponseDto.builder().build();
+        categoreTree.setChildren(List.of(
+                CategoryTreeResponseDto.builder().build()
+        ));
+        return List.of(categoreTree,categoreTree);
+    }
+
+    public List<CategoryTreeResponseDto> getTreeCategoriesWithDepth(
+            Long depth
+    ){
+
+        return List.of(CategoryTreeResponseDto.builder().build());
+    }
+
+    @Transactional
+    public void deleteCategoryById(Long id) {
+        CategoriesEntity categoryEntity = categoryRepository.findById(id)
+                .orElseThrow(()-> new IllegalArgumentException("Такой категории не существует"));
+        if (categoryEntity.getHasChildren()) {
+            throw new IllegalArgumentException("Категория имеет дочерние категории");
+        }
+        categoryRepository.deleteById(id);
+    }
+
+
+    public CategoryAdminDto updateCategory(CategoryUpdateRequest categoryUpdateRequest) {
+        CategoriesEntity categoryEntity = categoryRepository.findById(categoryUpdateRequest.getId())
+                .orElseThrow(()-> new IllegalArgumentException("Такой категории не существует"));
+        categoryEntity.setName(categoryUpdateRequest.getName());
+        var data=categoryRepository.saveAndFlush(categoryEntity);
+        return categoryAdminMapper.toDto(data);
     }
 
     /// UTILITY METHODS ---WARNING--- Refactor
@@ -157,4 +210,7 @@ public class CategoryService {
                 .build();
         return categoryEntity;
     }
+
+
+
 }
