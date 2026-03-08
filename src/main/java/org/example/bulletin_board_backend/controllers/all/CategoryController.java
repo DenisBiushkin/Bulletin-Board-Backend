@@ -57,14 +57,16 @@ public class CategoryController {
 
     //все дети(List category) какой то категории
     //hasChildren всегда Null-Baaaad
+    //APROVED
     @GetMapping("/{id}/children")
-    public ResponseEntity<ApiResponse<List<CategoryResponseDto>>>  getCategoryChildren(
+    public ResponseEntity<ApiResponse<List<CategoryResponseDto>>>  getCategoryChildrenByParentId(
             @PathVariable("id")  @Min(1) Long categoryId
     ){
         List<CategoryResponseDto> categoryResponseDtoList =categoryService.getChildrensByParentId(categoryId);
         return ResponseEntity.ok(ApiResponse.success(categoryResponseDtoList));
     }
 
+    //APROVED
     //Хлебные крошки Транспорт->Aвтомобили->Легковые->Б/Y
     @GetMapping("/{id}/breadcrumbs")
     public ResponseEntity<ApiResponse<List<CategoryBreadCrumbDto>>> getCategoryBreadcrumbs(

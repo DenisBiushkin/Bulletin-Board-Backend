@@ -12,20 +12,19 @@ public class CategoryAdminMapper implements Mapper<CategoriesEntity, CategoryAdm
 
     @Override
     public CategoryAdminDto toDto(CategoriesEntity data) {
-
        // var optional = Optional.ofNullable(data.getParent());
-
         CategoryAdminDto categoryAdminDto = CategoryAdminDto.builder()
                 .id(data.getId())
                 .name(data.getName())
+                .path(data.getPath())
                 .slug(data.getSlug())
                 .level(data.getLevel())
                 .createdAt(data.getCreatedAt())
                 .sortOrder(data.getSortOrder())
-//.parentId(optional.map(CategoriesEntity::getParent).map(CategoriesEntity::getId).orElse(null))
+                .hasChildrens(data.getHasChildren())
                 .parentId(null)
                 .build();
-        return null;
+        return categoryAdminDto;
     }
 
     @Override

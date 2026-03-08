@@ -98,24 +98,31 @@ public class CategoryService {
     }
 
     public List<CategoryResponseDto> getChildrensByParentId(Long parentId) {
-        List<CategoriesEntity> categoryEntityList = categoryRepository.findByPathContaining(parentId);
+        List<CategoriesEntity> categoryEntityList = categoryRepository.findByPathLast(parentId);
         return categoryEntityList.stream().map(this::toDto).toList();
     }
 
     public List<CategoryBreadCrumbDto> getBreadCrumbsById(Long categoryId) {
-        return List.of( CategoryBreadCrumbDto.builder()
-                        .name("Method not work")
-                .build());
+        return categoryRepository.findParentChain(categoryId).stream().map(this::toBreadCrumbDto).toList();
     }
 
     /// UTILITY METHODS ---WARNING--- Refactor
+    ///
+    private CategoryBreadCrumbDto toBreadCrumbDto(CategoriesEntity categoryEntity) {
+        return CategoryBreadCrumbDto.builder()
+                .name(categoryEntity.getName())
+                .id(categoryEntity.getId())
+                .slug(categoryEntity.getSlug())
+                .sortOrder(categoryEntity.getLevel().longValue())
+                .build();
+    }
     private CategoryResponseDto toDto(CategoriesEntity categoryEntity) {
         return CategoryResponseDto.builder()
                 .id(categoryEntity.getId())
                 .name(categoryEntity.getName())
                 .level(categoryEntity.getLevel())
                 .slag(categoryEntity.getSlug())
-                .hasChildren(null)
+                .hasChildren(categoryEntity.getHasChildren())
                 .build();
     }
 

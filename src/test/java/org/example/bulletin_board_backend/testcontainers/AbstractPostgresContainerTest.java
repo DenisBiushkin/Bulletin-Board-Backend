@@ -16,7 +16,7 @@ import java.sql.SQLException;
 public abstract class AbstractPostgresContainerTest {
 
     public static final PostgreSQLContainer<?> POSTGRES_CONTAINER =
-            new PostgreSQLContainer<>("postgres:15")
+            new PostgreSQLContainer<>("postgres:18")
                     .withDatabaseName("bulletin_board_backend")
                     .withUsername("test")
                     .withPassword("test")

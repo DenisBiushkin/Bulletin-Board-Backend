@@ -19,22 +19,29 @@ public interface AdvertisementCategoryRepository extends JpaRepository<Categorie
 
     boolean existsByName(String name);
 
-
-    @Query("select ct from CategoriesEntity ct join fetch ct.children ")
-    Optional<CategoriesEntity> findByIdFetch(Long categoryId);
-
-    //для крошек
-    @Query("select ct from CategoriesEntity ct" +
-            " where (ct.path Like CONCAT('%',  '.',:segment,'.', '%')) and ct.id<>:segment"
-    )
-    List<CategoriesEntity> findByPathContaining(@Param("segment") Long parentId);
-
     //для children
-    @Query("select ct from CategoriesEntity ct" +
-            " where (ct.path Like CONCAT('%',  '.',:segment,'.')) and ct.id<>:segment"
-    )
+    // id=6
+    // потомков содержащих 6 не вернет
+    // Да: .5.19.6
+    // Нет: .1.6.16.4.
+    //Ремарка, нужно именно .1.6.16.4.
+    //Изменить потом название
+    @Query("select ct from CategoriesEntity ct where " +
+            "(ct.level =(select ct1.level+1 from CategoriesEntity ct1  where ct1.id = :segment))" +
+            "and (ct.path Like CONCAT('%.',:segment,'.%'))")
     List<CategoriesEntity> findByPathLast(@Param("segment") Long parentId);
 
+    //для крошек
+    //получаем всё и hasChildren(т.к @Formula не в Native не пашет а ResultSet ожидает для маппинга)
+    //вытаскиваем все Id из path,перегоняем в arrayLong и получаем каждого
+    @Query(value = """
+        select *,(select count(*)>0 from bulletin_board.categories c where c.parent_id=:childId) hasChildren
+        from bulletin_board.categories ct where ct.id in
+        (Select unnest(array_remove((string_to_array(tg.path,'.')),'')::bigint[]) from bulletin_board.categories tg where tg.id=:childId)
+        order by ct.level asc 
+                                           
+""",nativeQuery = true)
+    List<CategoriesEntity> findParentChain(@Param("childId") Long childId);
 
     //join fetch тут не прокатит(бд упадет раньше чем достанем данные)
     @Query("select ct from CategoriesEntity ct" +

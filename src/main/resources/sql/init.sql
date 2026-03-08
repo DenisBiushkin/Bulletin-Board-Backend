@@ -34,7 +34,7 @@ create table bulletin_board.categories(
     level INTEGER not null DEFAULT 1,
     sort_order INTEGER,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (slug,parent_id)
+    UNIQUE (slug,parent_id)--
 );
 CREATE INDEX idx_category_parent_id ON bulletin_board.categories(parent_id);
 

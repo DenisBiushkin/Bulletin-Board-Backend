@@ -18,7 +18,7 @@ public class CategoryServiceIT extends AbstractPostgresContainerTest {
 
 
     @Test
-    public void testCreateCategory(){
+    public void testCreateParentCategory(){
         CategoryAdminRequest categoryAdminRequest = CategoryAdminRequest.builder()
                 .categoryName("Электроника")
                 .parentId(null)
@@ -28,6 +28,7 @@ public class CategoryServiceIT extends AbstractPostgresContainerTest {
         CategoryAdminDto categoryAdminDto = CategoryAdminDto.builder()
                 .id(1L)
                 .path(".1.")
+                .name("Электроника")
                 .slug("electronics")
                 .parentId(null)
                 .level(1)
@@ -36,9 +37,32 @@ public class CategoryServiceIT extends AbstractPostgresContainerTest {
 
         var result= categoryService.create(categoryAdminRequest);
 
-        Assertions.assertThat(result).isNotNull();
+        categoryAdminDto.setCreatedAt(result.getCreatedAt());//чтобы не переопределять Equel
+        Assertions.assertThat(result).isEqualTo(categoryAdminDto);
+    }
 
+    @Test
+    public void testCreateChildrenCategory(){
+        CategoryAdminRequest categoryAdminRequest_1 = CategoryAdminRequest.builder()
+                .categoryName("Электроника")
+                .parentId(null)
+                .slug("electronics")
+                .build();
+        CategoryAdminRequest categoryAdminRequest_2= CategoryAdminRequest.builder()
+                .categoryName("Ноутбуки")
+                .parentId(1L)
+                .slug("laptops")
+                .build();
 
+        CategoryAdminDto categoryAdminDto_1 = CategoryAdminDto.builder()
+                .id(2L)
+                .path(".1.2")
+                .name(categoryAdminRequest_2.getCategoryName())
+                .slug(categoryAdminRequest_2.getSlug())
+                .parentId(null)
+                .level(1)
+                .sortOrder(0)
+                .build();
 
     }
 
