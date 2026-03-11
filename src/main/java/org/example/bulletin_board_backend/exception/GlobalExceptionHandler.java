@@ -1,6 +1,7 @@
 package org.example.bulletin_board_backend.exception;
 
 
+import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 //непосредство Advice
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
@@ -23,6 +25,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<ApiResponse<?>> handleIllegalArgumentException(Exception ex) {
+        log.warn(ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error("IllegalArgumentException: " + ex.getMessage()));
     }
