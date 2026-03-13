@@ -4,14 +4,17 @@ package org.example.bulletin_board_backend.controllers.all;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
 import org.example.bulletin_board_backend.dto.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
 import org.example.bulletin_board_backend.dto.response.AdvertisementDto;
+import org.example.bulletin_board_backend.dto.response.FileDto;
 import org.example.bulletin_board_backend.dto.response.PagedResponseDto;
 import org.example.bulletin_board_backend.service.AdvertisementService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -49,6 +52,18 @@ public class AdvertisementController {
             ){
         AdvertisementDto advertisementDto = advertisementService.create(advertisementRequestDto);
         return ResponseEntity.ok(ApiResponse.success(advertisementDto));
+    }
+
+    // ---------Операции с файлами-------
+    @PostMapping("/{adId}/files")
+    public ResponseEntity<ApiResponse<List<FileDto>>> updateAdvertisement(
+            @PathVariable("adId") @Min(1) long advertisementId,
+            @RequestParam("files")  List<MultipartFile> files,
+            @RequestParam("userId") @Min(1) long userId
+            // TODO: Заменить на @AuthenticationPrincipal когда настроим Security
+    ){
+        List<FileDto> filesDto=advertisementService.addFilesToAdvertisement(userId,advertisementId,files);
+        return ResponseEntity.ok(ApiResponse.success(filesDto));
     }
 
 }

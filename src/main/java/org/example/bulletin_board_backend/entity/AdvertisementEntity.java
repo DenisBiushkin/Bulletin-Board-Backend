@@ -57,6 +57,10 @@ public class AdvertisementEntity {
     @Builder.Default
     private List<CommentsEntity> comments = new ArrayList<>();
 
+    @OneToMany(fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<AdvertisementFileEntity> advertisementFiles = new ArrayList<>();
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
