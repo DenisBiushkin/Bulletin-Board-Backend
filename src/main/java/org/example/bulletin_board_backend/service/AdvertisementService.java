@@ -2,24 +2,23 @@ package org.example.bulletin_board_backend.service;
 
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
 import org.example.bulletin_board_backend.dto.response.AdvertisementDto;
-import org.example.bulletin_board_backend.dto.response.FileDto;
+import org.example.bulletin_board_backend.dto.response.FileResponseDto;
 import org.example.bulletin_board_backend.dto.response.MetaResponseDto;
 import org.example.bulletin_board_backend.dto.response.PagedResponseDto;
 import org.example.bulletin_board_backend.entity.AdvertisementEntity;
-import org.example.bulletin_board_backend.entity.FileEntity;
+import org.example.bulletin_board_backend.entity.AdvertisementFileEntity;
+import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
+import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
 import org.example.bulletin_board_backend.entity.enums.FileType;
-import org.example.bulletin_board_backend.exception.FileCountException;
-import org.example.bulletin_board_backend.exception.FileTypeException;
 import org.example.bulletin_board_backend.mapper.AdvertisementMapper;
+import org.example.bulletin_board_backend.mapper.FileMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
+import org.example.bulletin_board_backend.repository.AdvertisementFileRepository;
 import org.example.bulletin_board_backend.repository.AdvertisementRepository;
-import org.example.bulletin_board_backend.repository.FileRepository;
 import org.example.bulletin_board_backend.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,9 +27,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -39,10 +38,12 @@ public class AdvertisementService {
 
     private final AdvertisementRepository advertisementRepository;
     private final AdvertisementCategoryRepository  categoryRepository;
-    private final FileRepository fileRepository;
+    private final FileFacadeService fileFacadeService;
     private final UserRepository userRepository;
+    private final AdvertisementFileRepository advertisementFileRepository;
 
     private final AdvertisementMapper advertisementMapper;
+    private final FileMapper  fileMapper;
 
 
     //Только для авторизованных пользователей ADMIN USER
@@ -99,55 +100,60 @@ public class AdvertisementService {
     }
 
     @Transactional
-    public List<FileDto> addFilesToAdvertisement(
+    public List<FileResponseDto> addFilesToAdvertisement(
             long userId,
             long advertisementId,
             List<MultipartFile> files) {
-        //Given-> Пользователь аутентифицирован
+        log.info("Adding files to advertisement userId:{} , advertisementId:{}",userId,advertisementId);
+        //Given-> Пользователь аутентифицирован(владелец объявы)
 
-        FileEntity fileEntity = FileEntity.builder()
-                .fileName("test")
-                .originalName("test_original")
-                .mimeType("image/png")
-                .entityType(FileType.IMAGE)
-                .url("https://example.com")
-                .size(2000L)
-                .owner(userRepository.findById(2L).get())
-                .build();
-        fileRepository.save(fileEntity);
-        //файлов не больше 10 и не более 1 видео
-       // validateFiles(files);
+        //существует ли обьявление
+        AdvertisementEntity advertisementEntity=advertisementRepository.findById(advertisementId)
+                .orElseThrow(()-> new RuntimeException("Advertisement not found"));
 
-        //проверка что обьявление существует
+        //Сохраняем все файлы
+        List<FileMetaDataEntity> fileMetaDataEntity=fileFacadeService
+                .uploadMultipleFilesAndGetEntities(files, FileOwnerType.ADVERTISEMENT,
+                        advertisementId,userId);
 
-        //Проверка что добавляет тот кто создал объявление
-
-        //добавляем файлы в S3
-
-        //сохраняем ссылки в Postgres и делаем advertisement ACTIVE
-
-        return List.of(FileDto.builder().build());
+        //в многопоточной среде без использования тяжелых блокировок
+        AtomicInteger index = new AtomicInteger(1);
+        List<AdvertisementFileEntity> advertisementFileEntity=fileMetaDataEntity.stream().map(
+            fileEntity ->{
+                return AdvertisementFileEntity.builder()
+                        .file(fileEntity)
+                        .advertisement(advertisementEntity)
+                        .position(index.getAndIncrement())
+                        .build();
+            }
+        ).toList();
+        //Связываем 2 таблицы
+        advertisementFileRepository.saveAll(advertisementFileEntity);
+        log.info("Added files to advertisementId:{}",advertisementId);
+        return fileMetaDataEntity.stream().map(fileMapper::toDto).toList();
     }
 
-    private void validateFiles(List<MultipartFile> files){
-        if (files.isEmpty()){
-            throw new FileCountException("No files to upload");
-        }
-        if (files.size() > 10){
-            throw new FileCountException("Too many files to upload");
-        }
-        long videoCount = files.stream()
-                .map(MultipartFile::getContentType)
-                .peek(type -> {
-                    if (type == null || (!type.startsWith("image/") && !type.startsWith("video/"))) {
-                        throw new FileTypeException("Only image and video files are allowed");
-                    }
-                })
-                .filter(type -> type.startsWith("video/"))
-                .count();
 
-        if (videoCount > 1) {
-            throw new FileTypeException("Only one video is allowed");
-        }
+    @Transactional
+    public void deleteAllFilesAdvertisementId(Long advertisementId){
+        log.info("Deleting files from advertisementId:{}",advertisementId);
+        //существует ли обьявление
+        AdvertisementEntity advertisementEntity=advertisementRepository.findById(advertisementId)
+                .orElseThrow(()-> new RuntimeException("Advertisement not found"));
+
+        //можно получить только Id
+        List<AdvertisementFileEntity> advertFileEntities=advertisementFileRepository
+                .findAllByAdvertisementId(advertisementId);
+
+
+        fileFacadeService.deleteAllByIds(
+                advertFileEntities.stream()
+                        .map(it -> it.getFile().getId())
+                        .toList()
+        );
+        advertisementFileRepository.deleteAll(advertFileEntities);
+
+        log.info("Deleted files from advertisementId:{}",advertisementId);
     }
+
 }

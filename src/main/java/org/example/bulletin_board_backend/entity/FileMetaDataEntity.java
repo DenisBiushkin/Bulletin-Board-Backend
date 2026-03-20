@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.bulletin_board_backend.entity.enums.AdvertisementStatus;
 import org.example.bulletin_board_backend.entity.enums.FileType;
 
 import java.time.LocalDateTime;
@@ -16,7 +15,7 @@ import java.time.LocalDateTime;
 @Builder
 @Entity
 @Table(name = "files",schema = "bulletin_board")
-public class FileEntity {
+public class FileMetaDataEntity {
 
     @Id
     @Column(name = "id")
@@ -40,7 +39,7 @@ public class FileEntity {
     private Long size;
 
     @Column(name = "url")
-    private String url;
+    private String folderPath;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

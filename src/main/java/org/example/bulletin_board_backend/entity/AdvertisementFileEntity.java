@@ -21,13 +21,13 @@ public class AdvertisementFileEntity {
     private Long id;
 
     @Column(name = "position")
-    private String position;
+    private Integer position;
 
     @ManyToOne
     @JoinColumn(name = "advert_id")
     private AdvertisementEntity advertisement;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "files_id")
-    private FileEntity file;
+    private FileMetaDataEntity file;
 }

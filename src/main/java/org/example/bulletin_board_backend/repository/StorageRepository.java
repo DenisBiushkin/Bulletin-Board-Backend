@@ -1,7 +1,5 @@
 package org.example.bulletin_board_backend.repository;
 
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.util.List;
 
@@ -12,6 +10,17 @@ public interface StorageRepository {
             String contentType,
             String objectKey
     );
+
+//    void uploadMany(List<StorageUploadRequest> files);
+
     void delete(String objectKey);
 
+    void replace(
+            InputStream stream,
+            long size,
+            String contentType,
+            String objectKey
+    );
+
+    String generateUrl(String path, boolean isPublic);
 }
