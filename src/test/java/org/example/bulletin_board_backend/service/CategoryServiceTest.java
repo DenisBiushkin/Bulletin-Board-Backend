@@ -3,6 +3,7 @@ package org.example.bulletin_board_backend.service;
 import org.assertj.core.api.Assertions;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
+import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.mapper.CategoryAdminMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
@@ -36,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 //эта аннотация равна тому что сверху
 //@SpringBootTest
 
-@Disabled
+//@Disabled
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceTest {
 
@@ -83,21 +84,30 @@ class CategoryServiceTest {
         });
     }
 
+    //Больше проверка маппера чем сервиса или репозитория
     @Test
-    void shouldCreateRootCategory() {
-        CategoryAdminRequest categoryAdminRequest = CategoryAdminRequest.builder()
-                .categoryName("Электроника")
-                .parentId(null)
-                .slug("electronics")
-                .build();
-
-        CategoryAdminDto categoryAdminDto = CategoryAdminDto.builder()
+    void getCategoryById_ValidId_return(){
+        //GIVEN
+        CategoriesEntity entity = CategoriesEntity.builder()
                 .id(1L)
-                .path(".1.")
-                .slug("electronics")
-                .parentId(null)
+                .name("Transport")
+                .level(1)
+                .hasChildren(true)
+                .slug("transport")
                 .build();
+        CategoryResponseDto expected = CategoryResponseDto.builder()
+                .id(1L)
+                .name("Transport")
+                .level(1)
+                .hasChildren(true)
+                .slag("transport")
+                .build();
+        Mockito.when(categoryRepository.findById(1L)).thenReturn(Optional.of(entity));
 
+        //When
+        var actual =categoryService.getCategoryById(1L);
+
+        Assertions.assertThat(actual).isEqualTo(expected);
     }
 
 }

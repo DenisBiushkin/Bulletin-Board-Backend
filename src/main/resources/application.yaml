@@ -13,9 +13,23 @@ spring:
       hibernate:
         show_sql: true
         format_sql: true
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+    #без этого .env не пашет абсолютно
+  config:
+    import: file:.env[.properties]
 #        hbm2ddl:
 #          auto: validate
 logging:
   level:
     #root: INFO
     com.example.Spring_starter.database.repository.CompanyRepository: INFO
+minio:
+  bucket: ${MINIO_BUCKET}
+  access-key: ${MINIO_ACCESS_KEY}
+  url: ${MINIO_URL}
+  secret-key: ${MINIO_SECRET_KEY}
+

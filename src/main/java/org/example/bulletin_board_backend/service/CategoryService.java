@@ -3,6 +3,7 @@ package org.example.bulletin_board_backend.service;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.request.CategoryUpdateRequest;
@@ -12,6 +13,7 @@ import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
 import org.example.bulletin_board_backend.dto.response.CategoryTreeResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.mapper.CategoryAdminMapper;
+import org.example.bulletin_board_backend.mapper.CategoryMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
 import org.springframework.stereotype.Service;
 
@@ -24,14 +26,14 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CategoryService {
+
     private final CategoryAdminMapper categoryAdminMapper;
     private final AdvertisementCategoryRepository categoryRepository;
 
-    public  CategoryService(AdvertisementCategoryRepository categoryRepository, CategoryAdminMapper categoryAdminMapper) {
-        this.categoryRepository = categoryRepository;
-        this.categoryAdminMapper = categoryAdminMapper;
-    }
+    private final CategoryMapper categoryMapper;
+
 
     //оборачивается через Aspect Around
     public CategoryAdminDto create(CategoryAdminRequest request) {
@@ -68,8 +70,9 @@ public class CategoryService {
         saved.setPath("." + saved.getId()+".");
         //Сохраняем  path
         CategoriesEntity updated = categoryRepository.save(saved);
-        log.info("Created root category with id: {}, path: {}", updated.getId(), updated.getPath());
-        return categoryAdminMapper.toDto(updated);
+        log.info("Category ROOT created successfully: name={}, categoryId={}, path={}",updated.getName(),updated.getId(),updated.getPath());
+       // return categoryAdminMapper.toDto(updated);
+        return categoryMapper.toCategoryAdminDto(updated);
     }
     @Transactional
     protected CategoryAdminDto createChildCategory(CategoriesEntity entity, Long parentId) {
@@ -92,24 +95,28 @@ public class CategoryService {
         parent.addChild(saved);
 
         CategoriesEntity updated = categoryRepository.save(saved);
-
-        return categoryAdminMapper.toDto(updated);
+        log.info("Category CHILD created successfully: name={}, categoryId={}, path={}",updated.getName(),updated.getId(),updated.getPath());
+       // return categoryAdminMapper.toDto(updated);
+        return categoryMapper.toCategoryAdminDto(updated);
     }
 
     public CategoryResponseDto getCategoryById(Long categoryId) {
         CategoriesEntity categoryEntity = categoryRepository.findById(categoryId).orElseThrow(
                 ()->new RuntimeException("Такой категории не существует")
         );
-        return toDto(categoryEntity);
+        log.info("Get Category byID successfully: data={}",categoryId);
+        return categoryMapper.toResponseDto(categoryEntity);
     }
 
     public List<CategoryResponseDto> getChildrensByParentId(Long parentId) {
         List<CategoriesEntity> categoryEntityList = categoryRepository.findByPathLast(parentId);
-        return categoryEntityList.stream().map(this::toDto).toList();
+        return categoryEntityList.stream().map(categoryMapper::toResponseDto).toList();
     }
 
     public List<CategoryBreadCrumbDto> getBreadCrumbsById(Long categoryId) {
-        return categoryRepository.findParentChain(categoryId).stream().map(this::toBreadCrumbDto).toList();
+        var chain = categoryRepository.findParentChain(categoryId).stream().map(categoryMapper::toBreadCrumbDto).toList();
+        log.info("Get Category chain by categoryId={} successfully: data={}",categoryId,chain);
+        return chain;
     }
 
     public List<CategoryTreeResponseDto> getTreeCategoriesByIdAndDepth(
@@ -117,15 +124,6 @@ public class CategoryService {
             Long depth
     ) {
         List<CategoriesEntity> list = categoryRepository.findParentChain(11L);
-
-        //так то path уникальный
-        //но на всякий случай
-//        Map<String,CategoriesEntity> groupedByPathCategory= list.stream().collect(
-//                Collectors.toMap(
-//                        CategoriesEntity::getPath,  // ключ
-//                        Function.identity()         // значение
-//                )
-//        );
         var categoreTree= CategoryTreeResponseDto.builder().build();
         categoreTree.setChildren(List.of(
                 CategoryTreeResponseDto.builder().build()
@@ -148,6 +146,7 @@ public class CategoryService {
             throw new IllegalArgumentException("Категория имеет дочерние категории");
         }
         categoryRepository.deleteById(id);
+        log.info("Category was deleted successfully: categoryId={}",id);
     }
 
 
@@ -156,51 +155,36 @@ public class CategoryService {
                 .orElseThrow(()-> new IllegalArgumentException("Такой категории не существует"));
         categoryEntity.setName(categoryUpdateRequest.getName());
         var data=categoryRepository.saveAndFlush(categoryEntity);
-        return categoryAdminMapper.toDto(data);
-    }
-
-    /// UTILITY METHODS ---WARNING--- Refactor
-    ///
-    private CategoryBreadCrumbDto toBreadCrumbDto(CategoriesEntity categoryEntity) {
-        return CategoryBreadCrumbDto.builder()
-                .name(categoryEntity.getName())
-                .id(categoryEntity.getId())
-                .slug(categoryEntity.getSlug())
-                .sortOrder(categoryEntity.getLevel().longValue())
-                .build();
-    }
-    private CategoryResponseDto toDto(CategoriesEntity categoryEntity) {
-        return CategoryResponseDto.builder()
-                .id(categoryEntity.getId())
-                .name(categoryEntity.getName())
-                .level(categoryEntity.getLevel())
-                .slag(categoryEntity.getSlug())
-                .hasChildren(categoryEntity.getHasChildren())
-                .build();
+       // var res= categoryAdminMapper.toDto(data);
+        var res= categoryMapper.toCategoryAdminDto(data);
+        log.info("Category was updated successfully: categoryId={}",res.getId());
+        return res;
     }
 
     public CategoryAdminDto getCategoryAdminDtoById(Long id) {
         var categoryEntity = categoryRepository.findById(id).orElseThrow(
                 ()-> new RuntimeException("")
         );
-        return CategoryAdminDto.builder()
-                .id(categoryEntity.getId())
-                .parentId(categoryEntity.getParent().getId())
-                .name(categoryEntity.getName())
-                .level(categoryEntity.getLevel())
-                .slug(categoryEntity.getSlug())
-                .sortOrder(categoryEntity.getSortOrder())
-                .path(categoryEntity.getPath())
-                .createdAt(categoryEntity.getCreatedAt())
-               // .hasChilderns(!categoryEntity.getChildren().isEmpty())
-                .build();
+        return categoryMapper.toCategoryAdminDto(categoryEntity);
+//        return CategoryAdminDto.builder()
+//                .id(categoryEntity.getId())
+//                .parentId(categoryEntity.getParent().getId())
+//                .name(categoryEntity.getName())
+//                .level(categoryEntity.getLevel())
+//                .slug(categoryEntity.getSlug())
+//                .sortOrder(categoryEntity.getSortOrder())
+//                .path(categoryEntity.getPath())
+//                .createdAt(categoryEntity.getCreatedAt())
+//               // .hasChilderns(!categoryEntity.getChildren().isEmpty())
+//                .build();
     }
+
+    /// UTILITY METHODS ---WARNING--- Refactor
+    ///
     private CategoriesEntity buildBaseEntity(
             CategoryAdminRequest categoryAdminRequest
     ) {
         CategoriesEntity categoryEntity = CategoriesEntity.builder()
-                //Боже какой я даун
-                // .id(categoryAdminRequest.getParentId())
                 .path("")
                 .level(1)
                 .name(categoryAdminRequest.getCategoryName())
@@ -210,7 +194,5 @@ public class CategoryService {
                 .build();
         return categoryEntity;
     }
-
-
 
 }

@@ -56,6 +56,14 @@ dependencies {
     // Testcontainers для конкретных баз данных
     testImplementation "org.testcontainers:postgresql:${testcontainersVersion}"
 
+    //Mapstruct
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+    //Minio
+    implementation 'io.minio:minio:8.6.0'
+
 
 }
 
