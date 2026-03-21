@@ -3,13 +3,16 @@ import jakarta.persistence.metamodel.EntityType;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.example.bulletin_board_backend.dto.response.FileMetadataResponse;
 import org.example.bulletin_board_backend.dto.response.FileResponseDto;
 import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.UserEntity;
 import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
 import org.example.bulletin_board_backend.exception.FileCountException;
+import org.example.bulletin_board_backend.exception.FileForbiddenException;
 import org.example.bulletin_board_backend.exception.FileTypeException;
+import org.example.bulletin_board_backend.exception.ResourceAccessException;
 import org.example.bulletin_board_backend.mapper.FileMapper;
 import org.example.bulletin_board_backend.minio.FileStorageInfo;
 import org.example.bulletin_board_backend.repository.FileMetaDataRepository;
@@ -107,20 +110,59 @@ public class FileFacadeService {
                 .map(fileMapper::toDto).toList();
     }
 
+    public FileMetaDataEntity replaceFileAndGetEntity(
+            Long fileId,
+            Long createdId,//кто меняет
+            MultipartFile newFile
+    ){
+        FileMetaDataEntity fileMetaDataEntity =fileMetaDataRepository.findById(fileId).orElseThrow(
+                ()->new IllegalArgumentException("Данного файла не существует")
+        );
+        //только создатель может менять
+        checkOwnership(fileMetaDataEntity, createdId);
+        //check
+        validateFiles(List.of(newFile));
+        //перезапись и удаление
+        FileStorageInfo newStorageInfo=storageService
+                .replace(fileMetaDataEntity.getFolderPath(),newFile);
+
+        //Обновляем в Postgres
+        fileMetaDataEntity.setFileName(newStorageInfo.getFileName());
+        fileMetaDataEntity.setOriginalName(newStorageInfo.getOriginalFileName());
+        fileMetaDataEntity.setSize(newStorageInfo.getSize());
+        fileMetaDataEntity.setMimeType(newStorageInfo.getContentType());
+        fileMetaDataEntity.setFolderPath(newStorageInfo.getFolderPath());
+
+        FileMetaDataEntity updated = fileMetaDataRepository.save(fileMetaDataEntity);
+        return updated;
+    }
+
+//    public List<FileMetaDataEntity> replaceFilesAndGetEntities(
+//            Long createdId,//кто меняет
+//            Map<file>
+//    ){
+//
+//    }
+
+    private void checkOwnership(FileMetaDataEntity fileMetaDataEntity, Long createdId) {
+        if (!fileMetaDataEntity.getOwner().getId().equals(createdId)) {
+            //Не создатель не может редактировать файл
+            throw new FileForbiddenException(createdId);
+        }
+    }
+
     @Transactional
     public void deleteFileById(Long fileId){
         log.info("Delete file id :{}",fileId);
         FileMetaDataEntity entity =fileMetaDataRepository.findById(fileId).orElseThrow(
                 ()->new IllegalArgumentException("Данного файла не существует")
         );
-
         storageService.delete(entity.getFolderPath());
 
         //EntityType!=ADVERTISEMENT
         if (false){
             fileMetaDataRepository.delete(entity);
         }
-
     }
 
     @Transactional

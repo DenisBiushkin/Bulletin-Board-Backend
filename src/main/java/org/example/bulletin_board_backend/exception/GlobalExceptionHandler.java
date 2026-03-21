@@ -46,5 +46,12 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("FileTypeException: " + ex.getMessage()));
     }
 
+    //нет доступа
+    @ExceptionHandler(ResourceAccessException.class)
+    public  ResponseEntity<ApiResponse<?>> handleResourceAccessException(Exception ex) {
+        log.warn(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("ResourceAccessException: " + ex.getMessage()));
+    }
 
 }

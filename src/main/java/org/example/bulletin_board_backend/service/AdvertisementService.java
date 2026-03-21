@@ -2,6 +2,7 @@ package org.example.bulletin_board_backend.service;
 
 
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
@@ -14,6 +15,7 @@ import org.example.bulletin_board_backend.entity.AdvertisementFileEntity;
 import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
 import org.example.bulletin_board_backend.entity.enums.FileType;
+import org.example.bulletin_board_backend.exception.FileForbiddenException;
 import org.example.bulletin_board_backend.mapper.AdvertisementMapper;
 import org.example.bulletin_board_backend.mapper.FileMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
@@ -103,19 +105,17 @@ public class AdvertisementService {
     public List<FileResponseDto> addFilesToAdvertisement(
             long userId,
             long advertisementId,
-            List<MultipartFile> files) {
+            List<MultipartFile> files
+    ) {
         log.info("Adding files to advertisement userId:{} , advertisementId:{}",userId,advertisementId);
         //Given-> Пользователь аутентифицирован(владелец объявы)
-
         //существует ли обьявление
         AdvertisementEntity advertisementEntity=advertisementRepository.findById(advertisementId)
                 .orElseThrow(()-> new RuntimeException("Advertisement not found"));
-
-        //Сохраняем все файлы
+        //Сохраняем се файлы
         List<FileMetaDataEntity> fileMetaDataEntity=fileFacadeService
                 .uploadMultipleFilesAndGetEntities(files, FileOwnerType.ADVERTISEMENT,
                         advertisementId,userId);
-
         //в многопоточной среде без использования тяжелых блокировок
         AtomicInteger index = new AtomicInteger(1);
         List<AdvertisementFileEntity> advertisementFileEntity=fileMetaDataEntity.stream().map(
@@ -140,12 +140,9 @@ public class AdvertisementService {
         //существует ли обьявление
         AdvertisementEntity advertisementEntity=advertisementRepository.findById(advertisementId)
                 .orElseThrow(()-> new RuntimeException("Advertisement not found"));
-
-        //можно получить только Id
+        //TODO можно получить только Id
         List<AdvertisementFileEntity> advertFileEntities=advertisementFileRepository
                 .findAllByAdvertisementId(advertisementId);
-
-
         fileFacadeService.deleteAllByIds(
                 advertFileEntities.stream()
                         .map(it -> it.getFile().getId())
@@ -156,4 +153,101 @@ public class AdvertisementService {
         log.info("Deleted files from advertisementId:{}",advertisementId);
     }
 
+    //TODO ради христа я обещаю это изменить
+    //TODO не обновляет position
+    //TODO очень долгий запрос
+    @Transactional
+    public void updateFilesAdvertisementId(
+            Long userId,
+            Long advertisementId,
+            List<Long> existingFileIds,
+            List<MultipartFile> newFiles
+    ) {
+        AdvertisementEntity advertisementEntity = existAdvertisement(advertisementId);
+        //
+        List<AdvertisementFileEntity> advertFileEntities = advertisementFileRepository
+                .findAllByAdvertisementId(advertisementId);
+        //Валидация
+        advertFileEntities.stream()
+                .map(AdvertisementFileEntity::getFile)
+                .forEach(file -> {if (!file.getOwner().getId().equals(userId)) {throw new FileForbiddenException(file.getId());}});
+
+        // Удаление: те, что есть в БД, но их ID нет в списке "оставить"
+        List<AdvertisementFileEntity> toRemove = advertFileEntities.stream()
+                .filter(
+                        entity ->
+                                !existingFileIds.contains(entity.getFile().getId()))
+                .toList();
+
+        log.info("Remove files:{}",toRemove);
+
+        fileFacadeService.deleteAllByIds(
+                toRemove.stream()
+                        .map(it -> it.getFile().getId())
+                        .toList()
+        );
+        advertisementFileRepository.deleteAll(toRemove);
+
+        if (newFiles != null && !newFiles.isEmpty()) {
+            addFilesToAdvertisement((Long) userId,(Long) advertisementId,newFiles);
+        }
+
+        log.info("Галерея объявления {} синхронизирована. Удалено: {}, Добавлено новых: {}",
+                advertisementId, toRemove.size(), (newFiles != null ? newFiles.size() : 0));
+
+    }
+
+    public void updateFilesPositionsAdvertisement(
+            Long userId,
+            Long advertisementId,
+            List<Integer> positionsId
+    ) {
+        AdvertisementEntity advertisementEntity=existAdvertisement(advertisementId);
+
+        //TODO можно получить только Id
+        List<AdvertisementFileEntity> advertFileEntities=advertisementFileRepository
+                .findAllByAdvertisementId(advertisementId);
+
+        //достаточно так то 1 только проверить
+        advertFileEntities.stream()
+                .map(AdvertisementFileEntity::getFile)
+                .forEach(file -> {
+                    if (!file.getOwner().getId().equals(userId)) {
+                        throw new FileForbiddenException(file.getId());
+                    }
+                });
+
+        List<Integer> currentPositions = advertFileEntities.stream()
+                .map(AdvertisementFileEntity::getPosition)
+                .toList();
+
+        checkValidAdvertisementPositions(positionsId, currentPositions);
+
+        for (int i = 0; i < advertFileEntities.size(); i++) {
+            try {
+                advertFileEntities.get(i).setPosition(positionsId.get(i));
+            }catch (Exception e){
+                throw  new RuntimeException("Не удалось смапить id:(");
+            }
+        }
+        advertisementFileRepository.saveAll(advertFileEntities);
+        log.info("Updated advertisement files Positions:{}",positionsId);
+    }
+
+    private void checkValidAdvertisementPositions(
+            List<Integer> newPositionsId,
+            List<Integer> currentPositionsId
+    ){
+        if(newPositionsId.size()!=currentPositionsId.size()){
+            throw new RuntimeException("New positions and current positions don't match");
+        }
+        if(newPositionsId.equals(currentPositionsId)){
+            throw new RuntimeException("New positions and current positions don't match");
+        }
+    }
+
+    private AdvertisementEntity existAdvertisement(Long advertisementId){
+        return advertisementRepository.findById(advertisementId)
+                .orElseThrow(()-> new RuntimeException("Advertisement not found"));
+    }
 }

@@ -44,7 +44,7 @@ public class StoragePathUtils {
         }
         try {
             return new PathComponents(
-                    parts[0],                 // fileOwnerType
+                    FileOwnerType.fromValue(parts[0]),                 // fileOwnerType
                     Long.parseLong(parts[1]), // entityId
                     parts[2],                 // contentTypeFolder
                     parts[3]                  // fileName (UUID + ext)

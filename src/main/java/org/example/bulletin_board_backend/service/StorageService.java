@@ -3,12 +3,14 @@ package org.example.bulletin_board_backend.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
+import org.example.bulletin_board_backend.minio.PathComponents;
 import org.example.bulletin_board_backend.minio.StoragePathUtils;
 import org.example.bulletin_board_backend.minio.FileStorageInfo;
 import org.example.bulletin_board_backend.repository.StorageRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
 
@@ -29,7 +31,6 @@ public class StorageService {
     ) {
         try {
             //Чекнуть вес файла
-
             String objectKey = StoragePathUtils.generatePath(fileOwnerType,entityId,file);
             storageRepository.upload(
                     file.getInputStream(),
@@ -51,14 +52,6 @@ public class StorageService {
         }
     }
 
-    void delete(String objectKey){
-        try{
-            storageRepository.delete(objectKey);
-        }catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     //мб переделать под SnowBall
     public List<FileStorageInfo> uploadBatch(
             List<MultipartFile> files,
@@ -69,9 +62,28 @@ public class StorageService {
                 .map(file -> upload(file, ownerType, entityId))
                 .toList();
     }
+    void delete(String objectKey){
+        try{
+            storageRepository.delete(objectKey);
+        }catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public FileStorageInfo replace(
+            String folderPath,
+            MultipartFile file
+    ){
+        PathComponents pathComponents = StoragePathUtils.parsePath(folderPath);
+        FileStorageInfo info= upload(file,pathComponents.ownerType(), pathComponents.entityId());
+        delete(folderPath);
+        return info;
+    }
 
     public String generateUrl(String path, boolean isPublic){
         return storageRepository.generateUrl(path,isPublic);
     }
+
+
 
 }
