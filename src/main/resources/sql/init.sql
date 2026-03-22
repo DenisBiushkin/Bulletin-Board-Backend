@@ -57,6 +57,7 @@ create table bulletin_board.files(
     file_name VARCHAR(500) not null,
     original_name VARCHAR(256) not null,
     mime_type VARCHAR(128) not null,
+    --косяк имел ввиду тип тип содержимого а уже потом к какой сущности
     entity_type VARCHAR(128) not null,--к какой таблице чтобы не делать пустые many-to-many
     size BIGINT not null,
     url VARCHAR(500),
@@ -69,6 +70,26 @@ create table bulletin_board.advertisement_files(
     advert_id BIGSERIAL REFERENCES bulletin_board.advertisements(id) not null,
     files_id  BIGSERIAL REFERENCES bulletin_board.files(id) not null,
     position INTEGER NOT NULL
+);
+
+--характеристики(атрибуты)
+create table bulletin_board.attributes(
+    id BIGSERIAL PRIMARY KEY,
+    label VARCHAR(128) not null,
+    type VARCHAR(128) not null,
+    config jsonb not null,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+drop table bulletin_board.categories_attributes;
+--связываем категории и их характеристики
+create table bulletin_board.categories_attributes(
+    id bigserial primary key,
+    category_id BIGINT NOT NULL  references bulletin_board.categories(id) ON DELETE CASCADE,
+    attribute_id BIGINT NOT NULL  references bulletin_board.attributes(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 

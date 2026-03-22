@@ -49,6 +49,7 @@ public class CategoriesEntity {
     private Boolean hasChildren;
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
     private List<CategoriesEntity> children = new ArrayList<>();
 
     public void addParent(CategoriesEntity parent){
