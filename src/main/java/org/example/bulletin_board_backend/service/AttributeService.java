@@ -2,51 +2,122 @@ package org.example.bulletin_board_backend.service;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.BadRequestException;
 import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeDto;
+import org.example.bulletin_board_backend.entity.AttributeEntity;
+import org.example.bulletin_board_backend.entity.attribute.AttributeConfig;
+import org.example.bulletin_board_backend.entity.attribute.NumberConfig;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
+import org.example.bulletin_board_backend.mapper.AttributeMapper;
 import org.example.bulletin_board_backend.repository.AttributeRepository;
+import org.example.bulletin_board_backend.repository.CategoryAttributeRepository;
 import org.jspecify.annotations.Nullable;
+import org.mapstruct.Mapping;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.w3c.dom.Attr;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class AttributeService {
+    private final AttributeRepository attributeRepository;
+    private final CategoryAttributeRepository categoryAttributeRepository;
+    private final AttributeMapper attributeMapper;
 
-    private AttributeRepository attributeRepository;
 
-
-    public AttributeDto create(@Valid CreateAttributeRequest request) {
-        return null;
+    //ok
+    //TODO ADMIN ROLE
+    public AttributeDto create(CreateAttributeRequest request) {
+        if (attributeRepository.existsByName(request.getName())) {
+            throw new RuntimeException("Attribute with name " + request.getName() + " already exists");
+        }
+        AttributeEntity attributeEntity = attributeMapper.toEntity(request);
+        AttributeEntity result = attributeRepository.save(attributeEntity);
+        return attributeMapper.toResponse(result);
     }
 
+
+    //ok
+    //TODO ADMIN ROLE
+    @Transactional
     public void delete(Long attributeId) {
+        // Проверяем существует ли атрибут
+        AttributeEntity attribute = attributeRepository.findById(attributeId)
+                .orElseThrow(() -> new RuntimeException("Attribute with id " + attributeId + " not found"));
 
+        // Проверяем, не используется ли атрибут в каких-либо категориях
+        boolean isUsedInCategories = categoryAttributeRepository.existsByAttributeId(attributeId);
+        if (isUsedInCategories) {
+            throw new RuntimeException("Cannot delete attribute: it is being used in categories");
+        }
+
+        // Удаляем атрибут
+        attributeRepository.delete(attribute);
     }
 
-    public @Nullable AttributeDto findById(Long id) {
-        return null;
-
+    //ok
+    @Transactional(readOnly = true)
+    public AttributeDto findById(Long id) {
+        AttributeEntity attribute = attributeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Attribute with id " + id + " not found"));
+        return attributeMapper.toResponse(attribute);
     }
 
-    public @Nullable AttributeDto update(Long id, @Valid UpdateAttributeRequest request) {
-        return null;
 
+    //TODO ADMIN ROLE
+    @Transactional
+    public AttributeDto update(Long id, UpdateAttributeRequest request) {
+        //Находим существующий атрибут
+        AttributeEntity attribute = attributeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Attribute with id " + id + " not found"));
+        //Проверяем уникальность имени (если имя изменилось)
+        if (!attribute.getName().equals(request.getName()) &&
+                attributeRepository.existsByName(request.getName())) {
+            throw new RuntimeException("Attribute with name " + request.getName() + " already exists");
+        }
+        //Обновляем поля
+        attribute.setName(request.getName());
+
+        //Сохраняем обновленный атрибут
+        AttributeEntity updated = attributeRepository.save(attribute);
+        return attributeMapper.toResponse(updated);
     }
 
-    public @Nullable List<AttributeDto> findAll() {
-        return null;
-
+    //TODO база ляжет
+    @Transactional(readOnly = true)
+    public List<AttributeDto> findAll() {
+        List<AttributeEntity> attributes = attributeRepository.findAll();
+        return attributeMapper.toResponseList(attributes);
     }
 
-    public @Nullable List<AttributeDto> findByType(AttributeType type) {
-        return null;
+    @Transactional(readOnly = true)
+    public List<AttributeDto> findByType(AttributeType type) {
+        List<AttributeEntity> attributes = attributeRepository.findAttributeEntitiesByAttributeType((type));
+        return attributeMapper.toResponseList(attributes);
     }
 
-    public @Nullable List<AttributeDto> findUnassigned() {
+    //TODO база ляжет
+    @Transactional(readOnly = true)
+    public List<AttributeDto> findUnassigned() {
+//        // Находим все атрибуты
+//        List<AttributeEntity> allAttributes = attributeRepository.findAll();
+//
+//        // Находим ID атрибутов, которые привязаны к категориям
+//        List<Long> assignedAttributeIds = categoryAttributeRepository.findAttr();
+//
+//        // Фильтруем непривязанные атрибуты
+//        List<AttributeEntity> unassignedAttributes = allAttributes.stream()
+//                .filter(attribute -> !assignedAttributeIds.contains(attribute.getId()))
+//                .collect(Collectors.toList());
+//
+//        return attributeMapper.toResponseList(unassignedAttributes);
         return null;
     }
 }

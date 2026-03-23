@@ -38,7 +38,7 @@ public abstract class FileMapper {
         FileResponseDto dto = toRawDto(entity);
 
         // Генерируем временную ссылку
-        // Изменить
+        //TODO изменить
         String signedUrl = storageService.generateUrl(
                 entity.getFolderPath(),
                 entity.getEntityType() == FileType.IMAGE // Пример логики публичности

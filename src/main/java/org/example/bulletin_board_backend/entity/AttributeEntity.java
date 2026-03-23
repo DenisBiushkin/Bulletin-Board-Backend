@@ -29,17 +29,22 @@ public class AttributeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "name", nullable = false)
+    //имя строки в фильтрах
+    private String name;
+
     @Column(name = "label", nullable = false)
     //имя строки в фильтрах
     private String label;
 
     //как интерпритировать json
     @Enumerated(EnumType.STRING)
+    @Column(name = "type")
     private AttributeType attributeType;
 
     //поле нужно хранить как JSON
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
+    @Column(columnDefinition = "jsonb",name ="config")
     private AttributeConfig config;
 
     @Column(name = "created_at")

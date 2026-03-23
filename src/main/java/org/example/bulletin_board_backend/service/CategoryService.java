@@ -12,7 +12,6 @@ import org.example.bulletin_board_backend.dto.response.CategoryBreadCrumbDto;
 import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
 import org.example.bulletin_board_backend.dto.response.CategoryTreeResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
-import org.example.bulletin_board_backend.mapper.CategoryAdminMapper;
 import org.example.bulletin_board_backend.mapper.CategoryMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
 import org.springframework.stereotype.Service;
@@ -29,7 +28,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CategoryService {
 
-    private final CategoryAdminMapper categoryAdminMapper;
     private final AdvertisementCategoryRepository categoryRepository;
 
     private final CategoryMapper categoryMapper;

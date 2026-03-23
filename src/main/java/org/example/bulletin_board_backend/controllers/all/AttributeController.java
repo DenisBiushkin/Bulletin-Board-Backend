@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Null;
+import org.example.bulletin_board_backend.dto.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeDto;
@@ -27,52 +29,58 @@ public class AttributeController {
         this.attributeService = attributeService;
     }
 
+    //TODO ADMIN ROLE
     @PostMapping
     @Operation(
             summary = "Создать атрибут",
             description = "Создает новый атрибут без привязки к категории. Требуется роль ADMIN."
     )
-    public ResponseEntity<AttributeDto> createAttribute(
+    public ResponseEntity<ApiResponse<AttributeDto>> createAttribute(
             @Parameter(description = "Данные для создания атрибута", required = true)
-            @Valid @RequestBody CreateAttributeRequest request) {
+            @RequestBody CreateAttributeRequest request) {
         AttributeDto attribute = attributeService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(attribute);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(attribute));
     }
 
+    //ok
     @GetMapping("/{id}")
     @Operation(
             summary = "Получить атрибут по ID",
             description = "Возвращает атрибута по его идентификатору"
     )
-    public ResponseEntity<AttributeDto> getAttribute(
+    public ResponseEntity<ApiResponse<AttributeDto>> getAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id) {
-        return ResponseEntity.ok(attributeService.findById(id));
+        return ResponseEntity.ok(ApiResponse.success(attributeService.findById(id)));
     }
 
+    //ok
+    //TODO ADMIN ROLE
     @PutMapping("/{id}")
     @Operation(
             summary = "Обновить атрибут",
             description = "Обновляет данные существующего атрибута. Требуется роль ADMIN."
     )
-    public ResponseEntity<AttributeDto> updateAttribute(
+    public ResponseEntity<ApiResponse<AttributeDto>> updateAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id,
             @Parameter(description = "Данные для обновления атрибута", required = true)
             @Valid @RequestBody UpdateAttributeRequest request) {
-        return ResponseEntity.ok(attributeService.update(id, request));
+        return ResponseEntity.ok(ApiResponse.success(attributeService.update(id, request)));
     }
 
+    //TODO ADMIN ROLE
+    //ok
     @DeleteMapping("/{id}")
     @Operation(
             summary = "Удалить атрибут",
             description = "Удаляет атрибут, если он не привязан ни к одной категории. Требуется роль ADMIN."
     )
-    public ResponseEntity<Void> deleteAttribute(
+    public ResponseEntity<ApiResponse<Null>> deleteAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id) {
         attributeService.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     @GetMapping("/type/{type}")

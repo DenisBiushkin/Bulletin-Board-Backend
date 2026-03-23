@@ -71,10 +71,12 @@ create table bulletin_board.advertisement_files(
     files_id  BIGSERIAL REFERENCES bulletin_board.files(id) not null,
     position INTEGER NOT NULL
 );
+drop table bulletin_board.attributes;
 
 --характеристики(атрибуты)
 create table bulletin_board.attributes(
     id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(128) not null,
     label VARCHAR(128) not null,
     type VARCHAR(128) not null,
     config jsonb not null,
