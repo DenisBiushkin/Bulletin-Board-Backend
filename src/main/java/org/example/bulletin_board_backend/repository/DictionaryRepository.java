@@ -1,0 +1,21 @@
+package org.example.bulletin_board_backend.repository;
+
+import org.example.bulletin_board_backend.entity.DictionaryEntriesEntity;
+import org.example.bulletin_board_backend.entity.enums.DictionaryType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Collection;
+import java.util.List;
+
+public interface DictionaryRepository extends JpaRepository<DictionaryEntriesEntity,Long> {
+
+
+    // Spring Data JPA корректно обработает null для parent_id
+//    List<DictionaryEntriesEntity> findAllByParentIdAndType(Long parentId, DictionaryType type);
+
+    // Если понадобится найти всё дерево (всех потомков)
+    @Query("SELECT d FROM DictionaryEntriesEntity d WHERE d.path LIKE :parentPath%")
+    List<DictionaryEntriesEntity> findAllSubTree(@Param("parentPath") String parentPath);
+}

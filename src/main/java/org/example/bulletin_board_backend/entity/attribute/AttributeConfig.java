@@ -13,8 +13,6 @@ import lombok.NoArgsConstructor;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
 
 //Jackson polymorphism
-
-
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         property = "type",
@@ -22,7 +20,8 @@ import org.example.bulletin_board_backend.entity.enums.AttributeType;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(value = NumberConfig.class, name = "NUMBER"),
-        @JsonSubTypes.Type(value = SelectConfig.class, name = "SELECT")
+        @JsonSubTypes.Type(value = SelectConfig.class, name = "SELECT"),
+        @JsonSubTypes.Type(value = SelectConfig.class, name = "REFERENCE")
 })
 //СВАГА(Swagger)
 @Schema(
@@ -31,8 +30,9 @@ import org.example.bulletin_board_backend.entity.enums.AttributeType;
         discriminatorMapping = {
                 @DiscriminatorMapping(value = "NUMBER", schema = NumberConfig.class),
                 @DiscriminatorMapping(value = "SELECT", schema = SelectConfig.class),
+                @DiscriminatorMapping(value = "SELECT", schema = ReferenceConfig.class),
         },
-        oneOf = {NumberConfig.class, SelectConfig.class}
+        oneOf = {NumberConfig.class, SelectConfig.class,ReferenceConfig.class}
 )
 public abstract class AttributeConfig {
     // поле type доступно в Java для Jackson, но JPA его не сохраняет

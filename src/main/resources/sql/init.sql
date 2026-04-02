@@ -74,14 +74,16 @@ create table bulletin_board.advertisement_files(
 drop table bulletin_board.attributes;
 
 --характеристики(атрибуты)
+--TODO сделать кэш
 create table bulletin_board.attributes(
     id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(128) not null,
+    name VARCHAR(128) not null,--тот же slug
     label VARCHAR(128) not null,
     type VARCHAR(128) not null,
     config jsonb not null,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    --TODO unique constrains
 );
 
 drop table bulletin_board.categories_attributes;
@@ -92,7 +94,21 @@ create table bulletin_board.categories_attributes(
     attribute_id BIGINT NOT NULL  references bulletin_board.attributes(id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    --TODO unique constrains
 );
+
+--id | path | name | type без SELFREFERENCE
+--TODO сделать кэш
+create table bulletin_board.dictionary_entries(
+    id bigserial primary key,
+    --parent_id подумать добавлять ли
+    path VARCHAR(255),
+    name varchar(128) not null,
+    type varchar(128) not null,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 
 
 
