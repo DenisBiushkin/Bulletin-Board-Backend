@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2
+      author: denisB
+      changes:
+        - addColumn:
+            tableName: categories
+            columns:
+              - column:
+                  name: entity_types_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true  #на время
+        #чтобы не сносить вставим default
+        - update:
+            tableName: categories
+            column:
+              - column:
+                  name: entity_types_id
+                  valueNumeric: 1 # из entity_types
+            where: entity_types_id IS NULL
+        - addNotNullConstraint:
+            tableName: categories
+            columnName: entity_types_id
+            columnDataType: BIGINT
+            defaultNullValue: 1
+
+        - addForeignKeyConstraint:
+            baseTableName: categories
+            baseColumnNames: entity_types_id
+            constraintName: fk_categories_entity_types
+            referencedTableName: entity_types
+            referencedColumnNames: id
+            onDelete: CASCADE
+            onUpdate: RESTRICT

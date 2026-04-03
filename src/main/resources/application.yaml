@@ -8,11 +8,19 @@ spring:
     username: postgres
     password: qwerty
     driver-class-name: org.postgresql.Driver
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: bulletin_board
+
   jpa:
+    hibernate:
+      ddl-auto: none
     properties:
       hibernate:
         show_sql: true
         format_sql: true
+
     open-in-view: false
   servlet:
     multipart:
@@ -21,8 +29,11 @@ spring:
     #без этого .env не пашет абсолютно
   config:
     import: file:.env[.properties]
+
+
 #        hbm2ddl:
 #          auto: validate
+
 logging:
   level:
     #root: INFO

@@ -1,5 +1,6 @@
 package org.example.bulletin_board_backend.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,10 +11,12 @@ import org.example.bulletin_board_backend.dto.response.attribute.AttributeDto;
 import org.example.bulletin_board_backend.entity.AttributeEntity;
 import org.example.bulletin_board_backend.entity.attribute.AttributeConfig;
 import org.example.bulletin_board_backend.entity.attribute.NumberConfig;
+import org.example.bulletin_board_backend.entity.attribute.ReferenceConfig;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
 import org.example.bulletin_board_backend.mapper.AttributeMapper;
 import org.example.bulletin_board_backend.repository.AttributeRepository;
 import org.example.bulletin_board_backend.repository.CategoryAttributeRepository;
+import org.example.bulletin_board_backend.repository.DictionaryRepository;
 import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapping;
 import org.springframework.stereotype.Service;
@@ -31,16 +34,37 @@ public class AttributeService {
     private final CategoryAttributeRepository categoryAttributeRepository;
     private final AttributeMapper attributeMapper;
 
+    private final DictionaryRepository dictionaryRepository;
+
 
     //ok
     //TODO ADMIN ROLE
     public AttributeDto create(CreateAttributeRequest request) {
+        AttributeConfig config = request.getConfig();
         if (attributeRepository.existsByName(request.getName())) {
             throw new RuntimeException("Attribute with name " + request.getName() + " already exists");
         }
+        // Логика проверки Dictionary (REFERENCE)
+        if (config instanceof ReferenceConfig refConfig) {
+            validateReferenceConfig(refConfig);
+        }
+
         AttributeEntity attributeEntity = attributeMapper.toEntity(request);
         AttributeEntity result = attributeRepository.save(attributeEntity);
         return attributeMapper.toResponse(result);
+    }
+
+
+    //TODO вынести потом в отдельный класс
+    private void validateReferenceConfig(ReferenceConfig config) {
+        if (config.getRootId() == null) {
+            throw new IllegalArgumentException("Для типа REFERENCE поле rootId обязательно");
+        }
+        // Проверяем, существует ли корень справочника в БД
+        boolean exists = dictionaryRepository.existsById(config.getRootId());
+        if (!exists) {
+            throw new EntityNotFoundException("Указанный rootId " + config.getRootId() + " не найден в справочнике");
+        }
     }
 
 

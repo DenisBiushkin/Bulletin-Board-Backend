@@ -21,7 +21,7 @@ import org.example.bulletin_board_backend.entity.enums.AttributeType;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = NumberConfig.class, name = "NUMBER"),
         @JsonSubTypes.Type(value = SelectConfig.class, name = "SELECT"),
-        @JsonSubTypes.Type(value = SelectConfig.class, name = "REFERENCE")
+        @JsonSubTypes.Type(value = ReferenceConfig.class, name = "REFERENCE")
 })
 //СВАГА(Swagger)
 @Schema(
@@ -30,7 +30,7 @@ import org.example.bulletin_board_backend.entity.enums.AttributeType;
         discriminatorMapping = {
                 @DiscriminatorMapping(value = "NUMBER", schema = NumberConfig.class),
                 @DiscriminatorMapping(value = "SELECT", schema = SelectConfig.class),
-                @DiscriminatorMapping(value = "SELECT", schema = ReferenceConfig.class),
+                @DiscriminatorMapping(value = "REFERENCE", schema = ReferenceConfig.class),
         },
         oneOf = {NumberConfig.class, SelectConfig.class,ReferenceConfig.class}
 )
