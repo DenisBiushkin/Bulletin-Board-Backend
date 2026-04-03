@@ -2,7 +2,7 @@ package org.example.bulletin_board_backend.mapper;
 
 
 import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.entity.AttributeEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -25,7 +25,7 @@ public abstract class AttributeMapper {
 
 
     @Mapping(target = "type", source = "attributeType")
-    public abstract AttributeDto toResponse(AttributeEntity entity);
+    public abstract AttributeResponseDto toResponse(AttributeEntity entity);
 
-    public abstract List<AttributeDto> toResponseList(List<AttributeEntity> entities);
+    public abstract List<AttributeResponseDto> toResponseList(List<AttributeEntity> entities);
 }

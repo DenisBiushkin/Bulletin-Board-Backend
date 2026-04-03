@@ -4,7 +4,7 @@ import org.example.bulletin_board_backend.entity.enums.DictionaryType;
 
 import java.time.LocalDateTime;
 
-public record DictionaryEntryResponse(
+public record DictionaryAdminResponse(
     Long id,
     String path,
     String name,

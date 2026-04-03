@@ -52,6 +52,11 @@ public class CategoriesEntity {
     @Builder.Default
     private List<CategoriesEntity> children = new ArrayList<>();
 
+    //TODO убрать потом Eager
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "entity_types_id", nullable = false)
+    private EntityTypeEntity entityTypesEntities ;
+
     public void addParent(CategoriesEntity parent){
         this.parent = parent;
     }

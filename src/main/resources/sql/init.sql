@@ -102,12 +102,22 @@ create table bulletin_board.categories_attributes(
 create table bulletin_board.dictionary_entries(
     id bigserial primary key,
     --parent_id подумать добавлять ли
+    entity_type_id BIGINT Not Null references bulletin_board.entity_types(id),
     path VARCHAR(255),
     name varchar(128) not null,
     type varchar(128) not null,
+
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+create table bulletin_board.entity_types(
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) not null
+);
+
+
 
 
 
@@ -120,4 +130,5 @@ CREATE TABLE bulletin_board.comments (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 

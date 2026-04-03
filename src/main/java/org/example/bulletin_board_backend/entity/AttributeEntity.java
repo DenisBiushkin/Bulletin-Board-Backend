@@ -24,10 +24,10 @@ import java.time.LocalDateTime;
 //Для каждой категории есть свой набор характеристик(атрибутов) для поиска
 //@TypeDef(name = "json", typeClass = JsonType.class)
 public class AttributeEntity {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
 
     @Column(name = "name", nullable = false)
     //имя строки в фильтрах

@@ -2,7 +2,8 @@ package org.example.bulletin_board_backend.mapper;
 
 
 import org.example.bulletin_board_backend.dto.request.DictionaryEntryRequest;
-import org.example.bulletin_board_backend.dto.response.DictionaryEntryResponse;
+import org.example.bulletin_board_backend.dto.response.DictionaryAdminResponse;
+import org.example.bulletin_board_backend.dto.response.DictionaryResponseDto;
 import org.example.bulletin_board_backend.entity.DictionaryEntriesEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,7 +12,8 @@ import org.mapstruct.Mapping;
 public interface DictionaryMapper {
 
     //@Mapping(target = "parentId", source = "parent.id")
-    DictionaryEntryResponse toResponseDto(DictionaryEntriesEntity entity);
+    DictionaryAdminResponse toResponseAdminDto(DictionaryEntriesEntity entity);
+    DictionaryResponseDto toResponseDto(DictionaryEntriesEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "path", ignore = true)

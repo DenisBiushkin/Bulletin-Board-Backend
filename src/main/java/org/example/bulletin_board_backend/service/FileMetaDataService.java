@@ -4,7 +4,6 @@ package org.example.bulletin_board_backend.service;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.response.FileMetadataResponse;
-import org.example.bulletin_board_backend.dto.response.FileResponseDto;
 import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.UserEntity;
 import org.example.bulletin_board_backend.minio.FileStorageInfo;

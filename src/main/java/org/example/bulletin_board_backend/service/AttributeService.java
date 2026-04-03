@@ -1,45 +1,43 @@
 package org.example.bulletin_board_backend.service;
 
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.BadRequestException;
 import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.CategoryAttributesResponseDto;
 import org.example.bulletin_board_backend.entity.AttributeEntity;
+import org.example.bulletin_board_backend.entity.CategoriesEntity;
+import org.example.bulletin_board_backend.entity.CategoryAttributeEntity;
 import org.example.bulletin_board_backend.entity.attribute.AttributeConfig;
-import org.example.bulletin_board_backend.entity.attribute.NumberConfig;
 import org.example.bulletin_board_backend.entity.attribute.ReferenceConfig;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
 import org.example.bulletin_board_backend.mapper.AttributeMapper;
+import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
 import org.example.bulletin_board_backend.repository.AttributeRepository;
 import org.example.bulletin_board_backend.repository.CategoryAttributeRepository;
 import org.example.bulletin_board_backend.repository.DictionaryRepository;
-import org.jspecify.annotations.Nullable;
-import org.mapstruct.Mapping;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.w3c.dom.Attr;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 @Slf4j
 public class AttributeService {
+
     private final AttributeRepository attributeRepository;
     private final CategoryAttributeRepository categoryAttributeRepository;
+    private final AdvertisementCategoryRepository categoryRepository;
     private final AttributeMapper attributeMapper;
-
     private final DictionaryRepository dictionaryRepository;
 
 
     //ok
     //TODO ADMIN ROLE
-    public AttributeDto create(CreateAttributeRequest request) {
+    public AttributeResponseDto create(CreateAttributeRequest request) {
         AttributeConfig config = request.getConfig();
         if (attributeRepository.existsByName(request.getName())) {
             throw new RuntimeException("Attribute with name " + request.getName() + " already exists");
@@ -88,7 +86,7 @@ public class AttributeService {
 
     //ok
     @Transactional(readOnly = true)
-    public AttributeDto findById(Long id) {
+    public AttributeResponseDto findById(Long id) {
         AttributeEntity attribute = attributeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Attribute with id " + id + " not found"));
         return attributeMapper.toResponse(attribute);
@@ -97,7 +95,7 @@ public class AttributeService {
 
     //TODO ADMIN ROLE
     @Transactional
-    public AttributeDto update(Long id, UpdateAttributeRequest request) {
+    public AttributeResponseDto update(Long id, UpdateAttributeRequest request) {
         //Находим существующий атрибут
         AttributeEntity attribute = attributeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Attribute with id " + id + " not found"));
@@ -116,20 +114,42 @@ public class AttributeService {
 
     //TODO база ляжет
     @Transactional(readOnly = true)
-    public List<AttributeDto> findAll() {
+    public List<AttributeResponseDto> findAll() {
         List<AttributeEntity> attributes = attributeRepository.findAll();
         return attributeMapper.toResponseList(attributes);
     }
 
     @Transactional(readOnly = true)
-    public List<AttributeDto> findByType(AttributeType type) {
+    public List<AttributeResponseDto> findByType(AttributeType type) {
         List<AttributeEntity> attributes = attributeRepository.findAttributeEntitiesByAttributeType((type));
         return attributeMapper.toResponseList(attributes);
     }
 
+    @Transactional
+    public CategoryAttributesResponseDto attributesByCategoryId(
+            Long categoryId
+    ) {
+        //check category exist
+        CategoriesEntity categoriesEntity=categoryRepository.findById(categoryId).orElseThrow(
+                () -> new RuntimeException("Category with id " + categoryId + " not found"));
+
+        //relations Categeory <-> Attribute
+        List<CategoryAttributeEntity> attributeRelations =categoryAttributeRepository.findAllByCategoryId(categoryId);
+
+        List<AttributeResponseDto> attributeResponseDtos = attributeRelations.stream()
+                .map(it -> it.getAttribute()).map(attributeMapper::toResponse).toList();
+
+        CategoryAttributesResponseDto attributeCat = CategoryAttributesResponseDto.builder()
+                .categoryId(categoryId)
+                .entityTypeId(categoriesEntity.getEntityTypesEntities().getId())
+                .attributes(attributeResponseDtos)
+                .build();
+        return attributeCat;
+    }
+
     //TODO база ляжет
     @Transactional(readOnly = true)
-    public List<AttributeDto> findUnassigned() {
+    public List<AttributeResponseDto> findUnassigned() {
 //        // Находим все атрибуты
 //        List<AttributeEntity> allAttributes = attributeRepository.findAll();
 //
