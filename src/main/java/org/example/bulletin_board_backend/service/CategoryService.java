@@ -2,15 +2,14 @@ package org.example.bulletin_board_backend.service;
 
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.request.CategoryUpdateRequest;
-import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
-import org.example.bulletin_board_backend.dto.response.CategoryBreadCrumbDto;
-import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
-import org.example.bulletin_board_backend.dto.response.CategoryTreeResponseDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryBreadCrumbDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryResponseDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryTreeResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.mapper.CategoryMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
@@ -18,10 +17,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -193,4 +188,10 @@ public class CategoryService {
         return categoryEntity;
     }
 
+    public List<CategoryResponseDto> getRootCategories(
+    ) {
+        List<CategoriesEntity> categoryEntityList = categoryRepository
+                .findRootCategories();
+        return categoryEntityList.stream().map(categoryMapper::toResponseDto).toList();
+    }
 }

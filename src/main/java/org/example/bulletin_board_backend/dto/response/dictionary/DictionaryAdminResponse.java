@@ -1,4 +1,4 @@
-package org.example.bulletin_board_backend.dto.response;
+package org.example.bulletin_board_backend.dto.response.dictionary;
 
 import org.example.bulletin_board_backend.entity.enums.DictionaryType;
 

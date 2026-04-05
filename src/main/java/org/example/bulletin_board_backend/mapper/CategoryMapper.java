@@ -1,14 +1,13 @@
 package org.example.bulletin_board_backend.mapper;
 
 
-import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
-import org.example.bulletin_board_backend.dto.response.CategoryBreadCrumbDto;
-import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryBreadCrumbDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
-import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 

@@ -2,9 +2,9 @@ package org.example.bulletin_board_backend.controllers.admin;
 
 
 import lombok.RequiredArgsConstructor;
-import org.example.bulletin_board_backend.dto.ApiResponse;
+import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.DictionaryEntryRequest;
-import org.example.bulletin_board_backend.dto.response.DictionaryAdminResponse;
+import org.example.bulletin_board_backend.dto.response.dictionary.DictionaryAdminResponse;
 import org.example.bulletin_board_backend.entity.enums.DictionaryType;
 import org.example.bulletin_board_backend.service.DictionaryService;
 import org.springframework.http.HttpStatus;

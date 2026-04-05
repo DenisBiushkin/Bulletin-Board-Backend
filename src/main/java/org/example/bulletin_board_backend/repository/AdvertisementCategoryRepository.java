@@ -54,4 +54,11 @@ public interface AdvertisementCategoryRepository extends JpaRepository<Categorie
     //Проверка чтобы в этой иерархии parentId(не вниз не вверх не было с таким именем) его вообще не был
 
     boolean existsBySlug(String slug);
+
+    @Query(value = "SELECT cat.*, " +
+            "(SELECT COUNT(*) > 0 FROM bulletin_board.categories c WHERE c.parent_id = cat.id) as hasChildren " +
+            "FROM bulletin_board.categories cat " +
+            "WHERE cat.parent_id IS NULL", nativeQuery = true)
+    //TODO переделать под LEVEL
+    List<CategoriesEntity> findRootCategories();
 }

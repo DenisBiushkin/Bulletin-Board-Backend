@@ -3,7 +3,7 @@ package org.example.bulletin_board_backend.controllers.all;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.example.bulletin_board_backend.dto.ApiResponse;
+import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
 import org.example.bulletin_board_backend.service.AttributeService;

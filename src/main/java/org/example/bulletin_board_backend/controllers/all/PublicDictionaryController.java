@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.example.bulletin_board_backend.dto.response.DictionaryResponseDto;
+import org.example.bulletin_board_backend.dto.response.dictionary.DictionaryResponseDto;
 import org.example.bulletin_board_backend.service.DictionaryService;
 import org.springframework.web.bind.annotation.*;
 

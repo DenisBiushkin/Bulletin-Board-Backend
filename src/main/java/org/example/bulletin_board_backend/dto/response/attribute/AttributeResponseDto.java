@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.bulletin_board_backend.entity.attribute.AttributeConfig;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeConfig;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
 
 @Data

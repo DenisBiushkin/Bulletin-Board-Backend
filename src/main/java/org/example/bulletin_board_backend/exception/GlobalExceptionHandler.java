@@ -2,7 +2,7 @@ package org.example.bulletin_board_backend.exception;
 
 
 import lombok.extern.slf4j.Slf4j;
-import org.example.bulletin_board_backend.dto.ApiResponse;
+import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

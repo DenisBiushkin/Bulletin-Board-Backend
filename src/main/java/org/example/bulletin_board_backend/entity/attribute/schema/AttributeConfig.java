@@ -1,4 +1,4 @@
-package org.example.bulletin_board_backend.entity.attribute;
+package org.example.bulletin_board_backend.entity.attribute.schema;
 
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -6,11 +6,6 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Transient;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.example.bulletin_board_backend.entity.enums.AttributeType;
 
 //Jackson polymorphism
 @JsonTypeInfo(
@@ -34,6 +29,7 @@ import org.example.bulletin_board_backend.entity.enums.AttributeType;
         },
         oneOf = {NumberConfig.class, SelectConfig.class,ReferenceConfig.class}
 )
+
 public abstract class AttributeConfig {
     // поле type доступно в Java для Jackson, но JPA его не сохраняет
     @Transient

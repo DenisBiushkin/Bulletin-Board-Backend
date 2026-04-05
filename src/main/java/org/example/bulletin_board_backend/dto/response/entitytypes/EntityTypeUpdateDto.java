@@ -1,4 +1,4 @@
-package org.example.bulletin_board_backend.dto.entitytypes;
+package org.example.bulletin_board_backend.dto.response.entitytypes;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

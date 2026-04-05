@@ -1,7 +1,7 @@
 package org.example.bulletin_board_backend.mapper;
 
 
-import org.example.bulletin_board_backend.dto.response.FileResponseDto;
+import org.example.bulletin_board_backend.dto.response.file.FileResponseDto;
 import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.enums.FileType;
 import org.example.bulletin_board_backend.minio.FileStorageInfo;

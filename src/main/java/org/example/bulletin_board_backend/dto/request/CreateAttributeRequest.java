@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.bulletin_board_backend.entity.attribute.AttributeConfig;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeConfig;
 
 
 

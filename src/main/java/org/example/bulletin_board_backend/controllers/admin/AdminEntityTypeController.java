@@ -2,9 +2,9 @@ package org.example.bulletin_board_backend.controllers.admin;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.example.bulletin_board_backend.dto.entitytypes.EntityTypeCreateDto;
-import org.example.bulletin_board_backend.dto.entitytypes.EntityTypeDto;
-import org.example.bulletin_board_backend.dto.entitytypes.EntityTypeUpdateDto;
+import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeCreateDto;
+import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeDto;
+import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeUpdateDto;
 import org.example.bulletin_board_backend.service.EntityTypeService;
 import org.springframework.web.bind.annotation.*;
 

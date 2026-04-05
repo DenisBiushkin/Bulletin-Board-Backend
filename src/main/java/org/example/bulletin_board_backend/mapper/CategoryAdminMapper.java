@@ -1,11 +1,9 @@
 package org.example.bulletin_board_backend.mapper;
 
 
-import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
 
 @Component
 public class CategoryAdminMapper implements Mapper<CategoriesEntity, CategoryAdminDto>{

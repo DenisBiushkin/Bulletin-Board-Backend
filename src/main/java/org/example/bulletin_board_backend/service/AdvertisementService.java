@@ -2,19 +2,17 @@ package org.example.bulletin_board_backend.service;
 
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
-import org.example.bulletin_board_backend.dto.response.AdvertisementDto;
-import org.example.bulletin_board_backend.dto.response.FileResponseDto;
-import org.example.bulletin_board_backend.dto.response.MetaResponseDto;
-import org.example.bulletin_board_backend.dto.response.PagedResponseDto;
+import org.example.bulletin_board_backend.dto.response.advertisement.AdvertisementDto;
+import org.example.bulletin_board_backend.dto.response.file.FileResponseDto;
+import org.example.bulletin_board_backend.dto.response.util.MetaResponseDto;
+import org.example.bulletin_board_backend.dto.response.util.PagedResponseDto;
 import org.example.bulletin_board_backend.entity.AdvertisementEntity;
 import org.example.bulletin_board_backend.entity.AdvertisementFileEntity;
 import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
-import org.example.bulletin_board_backend.entity.enums.FileType;
 import org.example.bulletin_board_backend.exception.FileForbiddenException;
 import org.example.bulletin_board_backend.mapper.AdvertisementMapper;
 import org.example.bulletin_board_backend.mapper.FileMapper;
@@ -31,7 +29,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

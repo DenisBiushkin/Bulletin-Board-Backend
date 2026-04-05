@@ -1,7 +1,7 @@
 package org.example.bulletin_board_backend.mapper;
 
 
-import org.example.bulletin_board_backend.dto.response.AdvertisementDto;
+import org.example.bulletin_board_backend.dto.response.advertisement.AdvertisementDto;
 import org.example.bulletin_board_backend.entity.AdvertisementEntity;
 import org.springframework.stereotype.Component;
 

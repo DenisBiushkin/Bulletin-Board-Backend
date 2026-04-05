@@ -2,9 +2,9 @@ package org.example.bulletin_board_backend.service;
 
 
 import lombok.RequiredArgsConstructor;
-import org.example.bulletin_board_backend.dto.entitytypes.EntityTypeCreateDto;
-import org.example.bulletin_board_backend.dto.entitytypes.EntityTypeDto;
-import org.example.bulletin_board_backend.dto.entitytypes.EntityTypeUpdateDto;
+import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeCreateDto;
+import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeDto;
+import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeUpdateDto;
 import org.example.bulletin_board_backend.entity.EntityTypeEntity;
 import org.example.bulletin_board_backend.repository.EntityTypeRepository;
 import org.springframework.stereotype.Service;

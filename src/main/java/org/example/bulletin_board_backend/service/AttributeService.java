@@ -10,8 +10,8 @@ import org.example.bulletin_board_backend.dto.response.attribute.CategoryAttribu
 import org.example.bulletin_board_backend.entity.AttributeEntity;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.entity.CategoryAttributeEntity;
-import org.example.bulletin_board_backend.entity.attribute.AttributeConfig;
-import org.example.bulletin_board_backend.entity.attribute.ReferenceConfig;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeConfig;
+import org.example.bulletin_board_backend.entity.attribute.schema.ReferenceConfig;
 import org.example.bulletin_board_backend.entity.enums.AttributeType;
 import org.example.bulletin_board_backend.mapper.AttributeMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
