@@ -7,11 +7,11 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+////ЭТО СХЕМА
 public class CategoryAttributesResponseDto {
     private Long categoryId;
     private Long entityTypeId;

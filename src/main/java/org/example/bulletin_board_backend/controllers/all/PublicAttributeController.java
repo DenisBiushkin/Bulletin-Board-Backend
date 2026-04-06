@@ -5,8 +5,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
-import org.example.bulletin_board_backend.entity.enums.AttributeType;
-import org.example.bulletin_board_backend.service.AttributeService;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeType;
+import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,10 +20,10 @@ import java.util.List;
 @Tag(name = "Публичные атрибуты", description = "Публичный read-only API для атрибутов")
 public class PublicAttributeController {
 
-    private final AttributeService attributeService;
+    private final AttributeSchemaService attributeSchemaService;
 
-    public PublicAttributeController(AttributeService attributeService) {
-        this.attributeService = attributeService;
+    public PublicAttributeController(AttributeSchemaService attributeSchemaService) {
+        this.attributeSchemaService = attributeSchemaService;
     }
 
     //ok
@@ -35,7 +35,7 @@ public class PublicAttributeController {
     public ResponseEntity<ApiResponse<AttributeResponseDto>> getAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(attributeService.findById(id)));
+        return ResponseEntity.ok(ApiResponse.success(attributeSchemaService.findById(id)));
     }
 
     @GetMapping("/type/{type}")
@@ -46,7 +46,7 @@ public class PublicAttributeController {
     public ResponseEntity<List<AttributeResponseDto>> getByType(
             @Parameter(description = "Тип атрибута (SELECT, NUMBER)", required = true, example = "SELECT")
             @PathVariable AttributeType type) {
-        return ResponseEntity.ok(attributeService.findByType(type));
+        return ResponseEntity.ok(attributeSchemaService.findByType(type));
     }
 
 }

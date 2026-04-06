@@ -9,7 +9,7 @@ import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
-import org.example.bulletin_board_backend.service.AttributeService;
+import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,10 +22,10 @@ import java.util.List;
         description = "API для создания, редактирования и управления атрибутами")
 public class AdminAttributeController {
 
-    private final AttributeService attributeService;
+    private final AttributeSchemaService attributeSchemaService;
 
-    public AdminAttributeController(AttributeService attributeService) {
-        this.attributeService = attributeService;
+    public AdminAttributeController(AttributeSchemaService attributeSchemaService) {
+        this.attributeSchemaService = attributeSchemaService;
     }
 
     //TODO ADMIN ROLE
@@ -37,7 +37,7 @@ public class AdminAttributeController {
     public ResponseEntity<ApiResponse<AttributeResponseDto>> createAttribute(
             @Parameter(description = "Данные для создания атрибута", required = true)
             @RequestBody CreateAttributeRequest request) {
-        AttributeResponseDto attribute = attributeService.create(request);
+        AttributeResponseDto attribute = attributeSchemaService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(attribute));
     }
 
@@ -54,7 +54,7 @@ public class AdminAttributeController {
             @PathVariable Long id,
             @Parameter(description = "Данные для обновления атрибута", required = true)
             @Valid @RequestBody UpdateAttributeRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(attributeService.update(id, request)));
+        return ResponseEntity.ok(ApiResponse.success(attributeSchemaService.update(id, request)));
     }
 
     //TODO ADMIN ROLE
@@ -67,7 +67,7 @@ public class AdminAttributeController {
     public ResponseEntity<ApiResponse<Null>> deleteAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id) {
-        attributeService.delete(id);
+        attributeSchemaService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
@@ -78,6 +78,6 @@ public class AdminAttributeController {
             description = "Возвращает список атрибутов, которые не привязаны ни к одной категории"
     )
     public ResponseEntity<List<AttributeResponseDto>> getUnassignedAttributes() {
-        return ResponseEntity.ok(attributeService.findUnassigned());
+        return ResponseEntity.ok(attributeSchemaService.findUnassigned());
     }
 }

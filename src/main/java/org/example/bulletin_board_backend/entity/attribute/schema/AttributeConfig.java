@@ -3,35 +3,25 @@ package org.example.bulletin_board_backend.entity.attribute.schema;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Transient;
+import org.example.bulletin_board_backend.entity.attribute.response.AttributeConfigDto;
 
 //Jackson polymorphism
+
+//TODO гг вп дубликаты type внутри config
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         property = "type",
         visible = true//будет доступно в Java объекте (как обычное поле)
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = NumberConfig.class, name = "NUMBER"),
+        @JsonSubTypes.Type(value = TextConfig.class, name = "TEXT"),//текстовое поле
+        @JsonSubTypes.Type(value = RangeConfig.class, name = "RANGE"),
         @JsonSubTypes.Type(value = SelectConfig.class, name = "SELECT"),
         @JsonSubTypes.Type(value = ReferenceConfig.class, name = "REFERENCE")
 })
-//СВАГА(Swagger)
-@Schema(
-        description = "Base configuration for attribute",
-        discriminatorProperty = "type",
-        discriminatorMapping = {
-                @DiscriminatorMapping(value = "NUMBER", schema = NumberConfig.class),
-                @DiscriminatorMapping(value = "SELECT", schema = SelectConfig.class),
-                @DiscriminatorMapping(value = "REFERENCE", schema = ReferenceConfig.class),
-        },
-        oneOf = {NumberConfig.class, SelectConfig.class,ReferenceConfig.class}
-)
-
 public abstract class AttributeConfig {
-    // поле type доступно в Java для Jackson, но JPA его не сохраняет
+     //поле type доступно в Java для Jackson, но JPA его не сохраняет
     @Transient
     protected String type;
 

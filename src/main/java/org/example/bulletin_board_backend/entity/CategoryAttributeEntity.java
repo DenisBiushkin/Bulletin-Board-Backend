@@ -29,7 +29,7 @@ public class CategoryAttributeEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "attribute_id", nullable = false)
-    private AttributeEntity attribute;
+    private AttributeSchemaEntity attribute;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

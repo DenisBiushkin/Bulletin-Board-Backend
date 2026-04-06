@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bulletin_board_backend.dto.response.advertisement.ListingAdvertisementDto;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
 import org.example.bulletin_board_backend.dto.response.advertisement.AdvertisementDto;
@@ -32,15 +33,23 @@ public class AdvertisementController {
         this.advertisementService = advertisementService;
     }
     //Доработать по параметрам
+
+
+
     @GetMapping
-    @Operation(summary = "Получение Paged объявлений", description = "")
-    public ResponseEntity<ApiResponse<PagedResponseDto<AdvertisementDto>>> getAdvertisementsPagedList(
+    @Operation(summary = "Получение Paged объявлений ",
+            description = "Возвращает облегченные объявления для листинга")
+    public ResponseEntity<ApiResponse<PagedResponseDto<ListingAdvertisementDto>>> getAdvertisementsPagedList(
             @RequestParam(value = "offset",defaultValue = "0")@Min(0) Integer offset,
             @RequestParam(value = "limit",defaultValue = "20")  @Min(1) @Max(100) Integer limit
     ){
         var data = advertisementService.getPagedListAdvertisements(offset, limit);
         return ResponseEntity.ok(ApiResponse.success(data));
     }
+
+
+
+
 
     @GetMapping("/{id}")
     @Operation(summary = "Получение объявления по id", description = "")

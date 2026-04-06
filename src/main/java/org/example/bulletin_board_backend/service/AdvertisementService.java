@@ -6,6 +6,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
 import org.example.bulletin_board_backend.dto.response.advertisement.AdvertisementDto;
+import org.example.bulletin_board_backend.dto.response.advertisement.ListingAdvertisementDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueResponse;
+import org.example.bulletin_board_backend.dto.response.attribute.SimpleAttributeValueResponse;
 import org.example.bulletin_board_backend.dto.response.file.FileResponseDto;
 import org.example.bulletin_board_backend.dto.response.util.MetaResponseDto;
 import org.example.bulletin_board_backend.dto.response.util.PagedResponseDto;
@@ -15,11 +18,9 @@ import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
 import org.example.bulletin_board_backend.exception.FileForbiddenException;
 import org.example.bulletin_board_backend.mapper.AdvertisementMapper;
+import org.example.bulletin_board_backend.mapper.AttributeMapper;
 import org.example.bulletin_board_backend.mapper.FileMapper;
-import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
-import org.example.bulletin_board_backend.repository.AdvertisementFileRepository;
-import org.example.bulletin_board_backend.repository.AdvertisementRepository;
-import org.example.bulletin_board_backend.repository.UserRepository;
+import org.example.bulletin_board_backend.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +28,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
@@ -37,12 +41,17 @@ public class AdvertisementService {
 
     private final AdvertisementRepository advertisementRepository;
     private final AdvertisementCategoryRepository  categoryRepository;
+
     private final FileFacadeService fileFacadeService;
+    private final AttributesValueService attributesValueService;
+
+    private final FileMetaDataRepository fileMetaDataRepository;
     private final UserRepository userRepository;
     private final AdvertisementFileRepository advertisementFileRepository;
 
     private final AdvertisementMapper advertisementMapper;
     private final FileMapper  fileMapper;
+    private final AttributeMapper attributeMapper;
 
 
     //Только для авторизованных пользователей ADMIN USER
@@ -76,20 +85,58 @@ public class AdvertisementService {
     }
 
     //переделать
-    public PagedResponseDto<AdvertisementDto> getPagedListAdvertisements(
+    //релевантная выдача без сортировки
+    //TODO Сделать релевантный алгоритм
+    public PagedResponseDto<ListingAdvertisementDto> getPagedListAdvertisements(
             Integer offset,
             Integer limit
     ){
         Pageable pageable = PageRequest.of(offset, limit, Sort.by("id").ascending());
-        Page<AdvertisementEntity> data =  advertisementRepository.findAll(pageable);
-        var list = data.map(advertisementMapper::toDto).toList();
+        Page<AdvertisementEntity> data =  advertisementRepository
+                .findAll(pageable);
+
+        List<ListingAdvertisementDto> list = data.map(advertisementMapper::toListingDto).toList();
+
+        list.stream().peek(
+                listingAdvertisementDto ->
+                        listingAdvertisementDto.setAttributes(getTopFiveAttributes(listingAdvertisementDto.getId()))
+        ).toList();
+       // List<FileResponseDto> listFiles = getFilesAdvertisementById();
+
+
+
         var meta = MetaResponseDto.builder()
                 .total((long) list.size())
                 .offest((long)offset)
                 .limit((long)limit)
                 .build();
+
+
         return new  PagedResponseDto<>(list, meta);
     }
+
+    public List<SimpleAttributeValueResponse> getTopFiveAttributes(Long adId) {
+        return Optional.ofNullable(attributesValueService.getAttributeValueByAdvertisementId(adId))
+                .orElseGet(Collections::emptyList).stream()
+                .sorted(Comparator.comparing(AttributeValueResponse::getSortOrder, Comparator.nullsLast(Comparator.naturalOrder())))
+                .limit(5)
+                .map(attributeMapper::toSimpleResponse)
+                .toList();
+    }
+
+
+    @Transactional
+    protected List<FileResponseDto> getFilesAdvertisementById(
+            Long advertisementId
+    ){
+        List<AdvertisementFileEntity> communications=  advertisementFileRepository.findAllByAdvertisementId(advertisementId);
+        List<Long> file_ids= communications.stream()
+                .map(AdvertisementFileEntity::getId)
+                .toList();
+        return fileMetaDataRepository.findAllById(file_ids).stream().map(fileMapper::toDto).toList();
+    }
+
+
 
     public AdvertisementDto getAdvertisementById(Long id){
         var advertisementEntity = advertisementRepository.findById(id).orElseThrow(

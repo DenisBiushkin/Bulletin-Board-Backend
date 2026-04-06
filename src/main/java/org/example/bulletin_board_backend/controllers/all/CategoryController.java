@@ -10,7 +10,7 @@ import org.example.bulletin_board_backend.dto.response.category.CategoryBreadCru
 import org.example.bulletin_board_backend.dto.response.category.CategoryResponseDto;
 import org.example.bulletin_board_backend.dto.response.category.CategoryTreeResponseDto;
 import org.example.bulletin_board_backend.dto.response.attribute.CategoryAttributesResponseDto;
-import org.example.bulletin_board_backend.service.AttributeService;
+import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.example.bulletin_board_backend.service.CategoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +27,7 @@ public class CategoryController {
     //применяем ресурсную модель Url
     //т.е какие ресурсы children,parent
     private final CategoryService categoryService;
-    private final AttributeService attributeService;
+    private final AttributeSchemaService attributeSchemaService;
 
     //получить дерево начиная с {id}
     //tree — это не ресурс, а представление данных
@@ -90,7 +90,7 @@ public class CategoryController {
     public ResponseEntity<ApiResponse<CategoryAttributesResponseDto>> getCategoryAttributesByCategoryId(
             @PathVariable("id")  @Min(1) Long categoryId
     ){
-        CategoryAttributesResponseDto categoryAttributes = attributeService.attributesByCategoryId(categoryId);
+        CategoryAttributesResponseDto categoryAttributes = attributeSchemaService.attributesByCategoryId(categoryId);
         return ResponseEntity.ok(ApiResponse.success(categoryAttributes));
     }
 

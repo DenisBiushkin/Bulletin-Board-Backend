@@ -3,7 +3,9 @@ package org.example.bulletin_board_backend.mapper;
 
 import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
-import org.example.bulletin_board_backend.entity.AttributeEntity;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueResponse;
+import org.example.bulletin_board_backend.dto.response.attribute.SimpleAttributeValueResponse;
+import org.example.bulletin_board_backend.entity.AttributeSchemaEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
@@ -21,11 +23,15 @@ public abstract class AttributeMapper {
     @Mapping(target = "label", source = "label")
     @Mapping(target = "attributeType", source = "type")
     @Mapping(target = "config", source = "config")
-    public abstract AttributeEntity toEntity(CreateAttributeRequest request);
+    public abstract AttributeSchemaEntity toEntity(CreateAttributeRequest request);
 
 
     @Mapping(target = "type", source = "attributeType")
-    public abstract AttributeResponseDto toResponse(AttributeEntity entity);
+    public abstract AttributeResponseDto toResponse(AttributeSchemaEntity entity);
 
-    public abstract List<AttributeResponseDto> toResponseList(List<AttributeEntity> entities);
+    @Mapping(source = "label", target = "name")
+    @Mapping(source = "labelValue", target = "value")
+    public abstract SimpleAttributeValueResponse toSimpleResponse(AttributeValueResponse response);
+
+    public abstract List<AttributeResponseDto> toResponseList(List<AttributeSchemaEntity> entities);
 }

@@ -117,6 +117,28 @@ create table bulletin_board.entity_types(
     name VARCHAR(255) not null
 );
 
+--Посмотрим что из этого выйдет
+--Конкретные значения атрибутов в объявлениях
+--drop table bulletin_board.advertisement_attributes;
+create table bulletin_board.advertisement_attribute_values (
+ id bigserial primary key,
+ advertisement_id bigint references bulletin_board.advertisements(id),
+--переименовать в SCHEMA
+ attribute_id bigint references bulletin_board.attributes(id),
+
+-- Для SELECT и REFERENCE (Dictionary)
+ dictionary_value_id bigint references bulletin_board.dictionary_entries(id),
+
+-- Для RANGE (числовые значения для фильтрации > <)
+ num_value numeric,
+
+-- Для TEXT (редко используется для фильтрации, обычно для инфо)
+ raw_value text,
+
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+--advertisement_attribute_values
 
 
 

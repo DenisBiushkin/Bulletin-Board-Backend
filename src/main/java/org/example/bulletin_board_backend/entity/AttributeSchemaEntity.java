@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.bulletin_board_backend.entity.attribute.schema.AttributeConfig;
-import org.example.bulletin_board_backend.entity.enums.AttributeType;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeType;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 //таблица только для ФИЛЬТРАЦИИ!!! по возможным параметрам
 //Для каждой категории есть свой набор характеристик(атрибутов) для поиска
 //@TypeDef(name = "json", typeClass = JsonType.class)
-public class AttributeEntity {
+public class AttributeSchemaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,6 +42,10 @@ public class AttributeEntity {
     private AttributeType attributeType;
 
     //поле нужно хранить как JSON
+//    @JdbcTypeCode(SqlTypes.JSON)
+//    @Column(columnDefinition = "jsonb",name ="config")
+//    private AttributeConfig config;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb",name ="config")
     private AttributeConfig config;

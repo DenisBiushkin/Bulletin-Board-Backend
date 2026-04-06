@@ -13,11 +13,10 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Schema(
-        name = "SELECT",
-        description = "Number attribute configuration"
-)
 public class SelectConfig extends AttributeConfig {
-    @Schema(description = "List of available options", example = "[\"Option 1\", \"Option 2\", \"Option 3\"]")
+    private Boolean multiselect;
     private List<Option> options;
+
+    private Integer minItems;
+    private Integer maxItems;
 }

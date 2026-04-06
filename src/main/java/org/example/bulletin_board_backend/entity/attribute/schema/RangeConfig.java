@@ -11,11 +11,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(
-        name = "NUMBER",
-        description = "Number attribute configuration"
-)
-public class NumberConfig extends AttributeConfig {
+public class RangeConfig extends AttributeConfig {
     @Schema(description = "Minimum allowed value")
     private Integer min;
     @Schema(description = "Maximum allowed value")
