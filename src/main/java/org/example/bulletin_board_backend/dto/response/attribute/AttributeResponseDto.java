@@ -19,4 +19,5 @@ public class AttributeResponseDto {
     private String label;
     private AttributeType type;  // тип интерпретации JSON
     private AttributeConfig config;
+
 }

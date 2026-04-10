@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Null;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
-import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.service.AttributeSchemaService;
@@ -17,14 +17,14 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/admin/attributes")
+@RequestMapping("/api/v1/admin/attributes-schema")
 @Tag(name = "Управление атрибутами",
         description = "API для создания, редактирования и управления атрибутами")
-public class AdminAttributeController {
+public class AdminAttributeSchemaController {
 
     private final AttributeSchemaService attributeSchemaService;
 
-    public AdminAttributeController(AttributeSchemaService attributeSchemaService) {
+    public AdminAttributeSchemaController(AttributeSchemaService attributeSchemaService) {
         this.attributeSchemaService = attributeSchemaService;
     }
 
@@ -79,5 +79,14 @@ public class AdminAttributeController {
     )
     public ResponseEntity<List<AttributeResponseDto>> getUnassignedAttributes() {
         return ResponseEntity.ok(attributeSchemaService.findUnassigned());
+    }
+
+    @GetMapping("/all")
+    @Operation(
+            summary = "Получить все схемы атрибутов",
+            description = "Возвращает список схем атрибутов"
+    )
+    public ResponseEntity<List<AttributeResponseDto>> getAllAttributesSchema() {
+        return ResponseEntity.ok(attributeSchemaService.findAll());
     }
 }

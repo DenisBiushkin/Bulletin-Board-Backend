@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueResponse;
 import org.example.bulletin_board_backend.entity.*;
 import org.example.bulletin_board_backend.entity.attribute.schema.ReferenceConfig;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.AttributeValueRequest;
 import org.example.bulletin_board_backend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +28,10 @@ public class AttributesValueService {
     private final CategoryAttributeRepository categoryAttributeRepository;
 
 
+    private final EntityTypeRepository entityTypeRepository;
+    private final EntityTypeRepository entityTypeEntityRepository;
+
+
     public AttributeValueResponse getAttributeValueById(
             Long attributeId
     ){
@@ -38,7 +42,8 @@ public class AttributesValueService {
     public List<AttributeValueResponse> getAttributeValueByAdvertisementId(
             Long adId
     ) {
-       List<AdAttributeValueEntity> adAttributeValueEntities = advertisementAttributeValue.findByAdvertisementIdWithSchemasAndDictionary(adId);
+       List<AdAttributeValueEntity> adAttributeValueEntities = advertisementAttributeValue
+               .findByAdvertisementIdWithSchemasAndDictionary(adId);
        if(adAttributeValueEntities.isEmpty()){
            return new ArrayList<>();
        }
@@ -52,7 +57,8 @@ public class AttributesValueService {
             response.setAttributeId(schema.getId());
             response.setName(schema.getName());
             response.setSlag(schema.getName());
-            response.setLabel(schema.getLabel()); // Отображаемое название (напр. "Объем двигателя")
+            response.setLabel(schema.getLabel());
+            // Отображаемое название (напр. "Объем двигателя")
             response.setSortOrder(1L);
 
             // Логика определения текстового представления значения (labelValue)
@@ -152,6 +158,7 @@ public class AttributesValueService {
         if (req.getUsingValueId()) {
             // Обработка REFERENCE и SELECT (ссылки на словари)
             Long dictId = req.getValueId();
+
             DictionaryEntriesEntity entry = dictionaryRepository.findById(dictId)
                     .orElseThrow(() -> new EntityNotFoundException("Запись в словаре не найдена: " + dictId));
 
@@ -168,9 +175,11 @@ public class AttributesValueService {
         }
         return entity;
     }
-    private void validateHierarchy(AttributeValueRequest currentReq,
-                                   ReferenceConfig config,
-                                   Map<Long, AttributeValueRequest> allRequests) {
+    private void validateHierarchy(
+            AttributeValueRequest currentReq,
+            ReferenceConfig config,
+            Map<Long, AttributeValueRequest> allRequests
+    ) {
 
         // есть ли у этого атрибута родитель в схеме (ReferenceConfig)
         Long parentAttributeId = config.getDependsOn(); // Теперь это Long ID
@@ -178,7 +187,6 @@ public class AttributesValueService {
         if (parentAttributeId == null) {
             return; // Это корневой атрибут (например, Бренд), проверять нечего
         }
-
         //прислал ли пользователь значение для этого родителя в текущем объявлении
         AttributeValueRequest parentReq = allRequests.get(parentAttributeId);
 
@@ -187,7 +195,7 @@ public class AttributesValueService {
         ) {
             throw new IllegalArgumentException(
                     String.format("Атрибут '%s' зависит от атрибута с ID %d, но значение для него не выбрано.",
-                            config.getTargetType(), parentAttributeId)
+                            config.getTargetTypeId(), parentAttributeId)
             );
         }
 

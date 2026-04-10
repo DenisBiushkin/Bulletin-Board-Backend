@@ -2,6 +2,12 @@ databaseChangeLog:
   - changeSet:
       id: 1
       author: denisB
+      preConditions:
+        - onFail: MARK_RAN # Если проверка не прошла, пометить как "выполнено"
+          not:
+            tableExists:
+              tableName: entity_types
+              schemaName: bulletin_board
       changes:
         - createTable:
             tableName: entity_types

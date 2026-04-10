@@ -1,7 +1,7 @@
 package org.example.bulletin_board_backend.mapper;
 
 
-import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueResponse;
 import org.example.bulletin_board_backend.dto.response.attribute.SimpleAttributeValueResponse;
@@ -29,8 +29,13 @@ public abstract class AttributeMapper {
     @Mapping(target = "type", source = "attributeType")
     public abstract AttributeResponseDto toResponse(AttributeSchemaEntity entity);
 
+
+
     @Mapping(source = "label", target = "name")
     @Mapping(source = "labelValue", target = "value")
+    @Mapping(target = "attributeValueId",source = "attributeId")
+    @Mapping(target = "attributeSchemaId",source = "attributeId")
+    @Mapping(target = "slug",source = "slag")
     public abstract SimpleAttributeValueResponse toSimpleResponse(AttributeValueResponse response);
 
     public abstract List<AttributeResponseDto> toResponseList(List<AttributeSchemaEntity> entities);

@@ -15,8 +15,9 @@ import java.util.List;
 @Builder
 public class SelectConfig extends AttributeConfig {
     private Boolean multiselect;
-    private List<Option> options;
+    // Вместо списка объектов Option теперь храним массив ID из вашей таблицы entities
 
+    private List<Long> dictionaryIds;
     private Integer minItems;
     private Integer maxItems;
 }

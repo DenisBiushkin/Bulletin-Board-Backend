@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 ////ЭТО СХЕМА
+//// только ссылки на значения, что откуда брать
 public class CategoryAttributesResponseDto {
     private Long categoryId;
     private Long entityTypeId;

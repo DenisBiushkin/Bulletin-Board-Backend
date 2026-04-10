@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.bulletin_board_backend.entity.enums.DictionaryType;
+
 
 
 import java.time.LocalDateTime;
@@ -30,9 +30,18 @@ public class DictionaryEntriesEntity {
     @Column(nullable = false, length = 128)
     private String name;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 128)
-    private DictionaryType type;
+//    @Enumerated(EnumType.STRING)
+//    @Column(nullable = false, length = 128)
+//    private DictionaryType type;
+//
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dictionary_type_id")
+    private DictionaryTypeEntity typeEntity;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "entity_type_id")
+    private EntityTypeEntity entityTypeEntity;
 
 //    @ManyToOne(fetch = FetchType.LAZY)
 //    @JoinColumn(name = "parent_id")

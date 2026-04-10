@@ -50,9 +50,9 @@ public class AdminDictionaryController {
     @Operation(summary = "Получить список значений", description = "Возвращает список записей по типу и родителю (для зависимых списков)")
     public ResponseEntity<ApiResponse<List<DictionaryAdminResponse>>> getValues(
             @RequestParam(required = false) Long parentId,
-            @RequestParam DictionaryType type) {
+            @RequestParam Long typeId ) {
 
-        List<DictionaryAdminResponse> results = service.getChildren(parentId, type);
+        List<DictionaryAdminResponse> results = service.getChildren(parentId, typeId);
         return ResponseEntity.ok(ApiResponse.success(results));
     }
 

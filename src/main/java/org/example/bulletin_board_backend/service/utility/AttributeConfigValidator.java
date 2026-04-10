@@ -2,10 +2,12 @@ package org.example.bulletin_board_backend.service.utility;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.bulletin_board_backend.entity.attribute.schema.*;
-import org.example.bulletin_board_backend.entity.enums.DictionaryType;
 import org.example.bulletin_board_backend.repository.AttributeRepository;
+import org.example.bulletin_board_backend.repository.DictionaryRepository;
+import org.example.bulletin_board_backend.repository.DictionaryTypeRepository;
 import org.example.bulletin_board_backend.repository.EntityTypeRepository;
 
+import java.util.List;
 import java.util.Objects;
 
 public final class AttributeConfigValidator {
@@ -20,7 +22,8 @@ public final class AttributeConfigValidator {
     public static void validateReferenceConfig(
             ReferenceConfig config,
             EntityTypeRepository entityTypeRepository,
-            AttributeRepository attributeRepository
+            AttributeRepository attributeRepository,
+            DictionaryTypeRepository dictionaryTypeRepository
     ) {
 
         //entityTypeId обязателен
@@ -39,18 +42,20 @@ public final class AttributeConfigValidator {
         }
 
         // 3. targetType обязателен
-        if (config.getTargetType() == null) {
+        if (config.getTargetTypeId() == null) {
             throw new IllegalArgumentException(
                     "Для типа REFERENCE поле targetType обязательно"
             );
         }
 
-        //Если targetType != BRAND → dependsOn обязателен
-        if (config.getTargetType() != DictionaryType.BRAND && config.getDependsOn() == null) {
-            throw new IllegalArgumentException(
-                    "Этот тип REFERENCE является зависимым и требует указания dependsOn"
-            );
-        }
+        dictionaryTypeRepository.findById(config.getTargetTypeId()).orElseThrow(
+                ()->new EntityNotFoundException("Этот тип REFERENCE не найден"));
+//        //Если targetType != BRAND → dependsOn обязателен
+//        if (config.getTargetType() != DictionaryType.BRAND && config.getDependsOn() == null) {
+//            throw new IllegalArgumentException(
+//                    "Этот тип REFERENCE является зависимым и требует указания dependsOn"
+//            );
+//        }
 
         //Проверяем dependsOn, если указан
         if (config.getDependsOn() != null) {
@@ -85,57 +90,45 @@ public final class AttributeConfigValidator {
     // ============================
     // SELECT
     // ============================
-    public static void validateSelectConfig(SelectConfig config) {
+    public static void validateSelectConfig(
+            SelectConfig config,
+            DictionaryRepository dictionaryRepository
+    ) {
+        List<Long> ids = config.getDictionaryIds();
 
-        //options обязателен
-        if (config.getOptions() == null || config.getOptions().isEmpty()) {
-            throw new IllegalArgumentException("Для SelectConfig список options обязателен и не может быть пустым");
-        }
-
-        //Проверка уникальности
-        long distinct = config.getOptions().stream()
-                .map(Option::getValue)
-                .distinct()
-                .count();
-
-        if (distinct != config.getOptions().size()) {
-            throw new IllegalArgumentException("Список options содержит дублирующиеся значения");
-        }
-
-        //Если multiselect = false → minItems/maxItems запрещены
-        if (Boolean.FALSE.equals(config.getMultiselect())) {
-            if (config.getMinItems() != null || config.getMaxItems() != null) {
-                throw new IllegalArgumentException(
-                        "Для одиночного выбора (multiselect=false) поля minItems/maxItems запрещены"
-                );
+        //проверка на null/empty
+        if (ids == null || ids.isEmpty()) {
+            if (config.getMinItems() != null && config.getMinItems() > 0) {
+                throw new IllegalArgumentException("Список dictionaryIds пуст, но minItems требует выбора элементов");
             }
             return;
         }
 
-        // 4. multiselect = true → проверяем min/max
-        Integer min = config.getMinItems();
-        Integer max = config.getMaxItems();
-        int optionCount = config.getOptions().size();
+        //Проверка соответствия minItems и maxItems размеру списка
+        int totalIds = ids.size();
 
-        if (min != null && min < 0) {
-            throw new IllegalArgumentException("minItems не может быть отрицательным");
-        }
-
-        if (max != null && max < 0) {
-            throw new IllegalArgumentException("maxItems не может быть отрицательным");
-        }
-
-        if (min != null && max != null && min > max) {
-            throw new IllegalArgumentException("minItems не может быть больше maxItems");
-        }
-
-        if (max != null && max > optionCount) {
+        if (config.getMinItems() != null && totalIds < config.getMinItems()) {
             throw new IllegalArgumentException(
-                    "maxItems (" + max + ") не может превышать количество опций: " + optionCount
+                    "Количество доступных элементов (" + totalIds + ") меньше минимально требуемого (" + config.getMinItems() + ")"
+            );
+        }
+
+        if (config.getMaxItems() != null && totalIds < config.getMaxItems()) {
+            //нельзя требовать от пользователя выбрать 5 элементов, если в списке всего 3
+            throw new IllegalArgumentException(
+                    "Количество доступных элементов (" + totalIds + ") меньше максимально возможного выбора (" + config.getMaxItems() + ")"
+            );
+        }
+
+        //Проверка существования всех ID в базе данных (одним запросом)
+        long foundCount = dictionaryRepository.countByIdIn(ids);
+
+        if (foundCount != totalIds) {
+            throw new EntityNotFoundException(
+                    "Ошибка валидации: один или несколько ID из списка dictionaryIds не найдены в базе."
             );
         }
     }
-
     // ============================
     // TEXT
     // ============================

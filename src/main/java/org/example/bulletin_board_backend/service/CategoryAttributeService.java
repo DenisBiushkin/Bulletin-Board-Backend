@@ -3,7 +3,7 @@ package org.example.bulletin_board_backend.service;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.entity.AttributeSchemaEntity;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
@@ -13,7 +13,6 @@ import org.example.bulletin_board_backend.repository.AdvertisementCategoryReposi
 import org.example.bulletin_board_backend.repository.AttributeRepository;
 import org.example.bulletin_board_backend.repository.CategoryAttributeRepository;
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

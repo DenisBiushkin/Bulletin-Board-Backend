@@ -75,6 +75,7 @@ drop table bulletin_board.attributes;
 
 --характеристики(атрибуты)
 --TODO сделать кэш
+-- SEQUENCE_4
 create table bulletin_board.attributes(
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(128) not null,--тот же slug
@@ -99,19 +100,28 @@ create table bulletin_board.categories_attributes(
 
 --id | path | name | type без SELFREFERENCE
 --TODO сделать кэш
+drop table bulletin_board.dictionary_entries;
+-- SEQUENCE_3
 create table bulletin_board.dictionary_entries(
     id bigserial primary key,
     --parent_id подумать добавлять ли
     entity_type_id BIGINT Not Null references bulletin_board.entity_types(id),
     path VARCHAR(255),
     name varchar(128) not null,
-    type varchar(128) not null,
-
+    dictionary_type_id BIGINT not null references bulletin_board.dictionary_entries_type(id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- SEQUENCE_2
+create table bulletin_board.dictionary_entries_type(
+    id bigserial primary key,
+    name VARCHAR(255) not null unique,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
+-- SEQUENCE_1
 create table bulletin_board.entity_types(
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) not null
@@ -119,7 +129,8 @@ create table bulletin_board.entity_types(
 
 --Посмотрим что из этого выйдет
 --Конкретные значения атрибутов в объявлениях
---drop table bulletin_board.advertisement_attributes;
+drop table bulletin_board.advertisement_attribute_values;
+
 create table bulletin_board.advertisement_attribute_values (
  id bigserial primary key,
  advertisement_id bigint references bulletin_board.advertisements(id),

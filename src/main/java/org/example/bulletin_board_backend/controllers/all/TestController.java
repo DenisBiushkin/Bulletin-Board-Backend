@@ -3,10 +3,10 @@ package org.example.bulletin_board_backend.controllers.all;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.AttributeValueRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueResponse;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
-import org.example.bulletin_board_backend.entity.attribute.response.AttributeConfigDto;
+
 import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.example.bulletin_board_backend.service.AttributesValueService;
 import org.springframework.http.ResponseEntity;
@@ -27,10 +27,7 @@ public class TestController {
     private final AttributeSchemaService attributeSchemaService;
     private final AttributesValueService attributeValueService;
 
-    @GetMapping("")
-    public ResponseEntity<ApiResponse<List<AttributeConfigDto>>> get() {
-        return ResponseEntity.ok(ApiResponse.error(""));
-    }
+
 
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> createAttribute(

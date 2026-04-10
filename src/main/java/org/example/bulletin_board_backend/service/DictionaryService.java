@@ -7,9 +7,12 @@ import org.example.bulletin_board_backend.dto.request.DictionaryEntryRequest;
 import org.example.bulletin_board_backend.dto.response.dictionary.DictionaryAdminResponse;
 import org.example.bulletin_board_backend.dto.response.dictionary.DictionaryResponseDto;
 import org.example.bulletin_board_backend.entity.DictionaryEntriesEntity;
-import org.example.bulletin_board_backend.entity.enums.DictionaryType;
+import org.example.bulletin_board_backend.entity.DictionaryTypeEntity;
+import org.example.bulletin_board_backend.entity.EntityTypeEntity;
 import org.example.bulletin_board_backend.mapper.DictionaryMapper;
 import org.example.bulletin_board_backend.repository.DictionaryRepository;
+import org.example.bulletin_board_backend.repository.DictionaryTypeRepository;
+import org.example.bulletin_board_backend.repository.EntityTypeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,49 +23,55 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DictionaryService {
 
-    private final DictionaryRepository repository;
-    private final DictionaryMapper mapper;
+    private final DictionaryRepository dictionaryRepository;
+    private final DictionaryTypeRepository dictionaryTypeRepository;
+    private final EntityTypeRepository entityTypeRepository;
+    private final DictionaryMapper dictionaryMapper;
 
+
+    //APPROVED
     @Transactional
-    public DictionaryAdminResponse create(DictionaryEntryRequest dto) {
-        DictionaryEntriesEntity entry = mapper.toEntity(dto);
+    public DictionaryAdminResponse create(DictionaryEntryRequest dictionaryEntryRequest) {
+
+        DictionaryTypeEntity dictionaryType =dictionaryTypeRepository.findById(dictionaryEntryRequest.typeId())
+                .orElseThrow(
+                        ()->new EntityNotFoundException("DictionaryType Not Found "+dictionaryEntryRequest.typeId()));
+        EntityTypeEntity entityType = entityTypeRepository.findById(dictionaryEntryRequest.entityTypeId()).orElseThrow(()->new EntityNotFoundException("EntityType Not Found"));
+
+        DictionaryEntriesEntity entry = dictionaryMapper.toEntity(dictionaryEntryRequest);
+
+
         DictionaryEntriesEntity parent = null;
-        if (dto.parentId() != null) {
-            parent = repository.findById(dto.parentId())
-                    .orElseThrow(() -> new EntityNotFoundException("Parent not found"));
+
+        if (dictionaryEntryRequest.parentId() != null) {
+            parent = dictionaryRepository.findById(dictionaryEntryRequest.parentId())
+                    .orElseThrow(() -> new EntityNotFoundException("Parent not found id "+dictionaryEntryRequest.parentId()));
           //  entry.setParent(parent);
         }
+        entry.setTypeEntity(dictionaryType);
+        entry.setEntityTypeEntity(entityType);
+
         //Сохраняем, чтобы получить ID
-        entry = repository.save(entry);
+        entry = dictionaryRepository.save(entry);
         // Формируем путь на основе ID
         String prefix = (parent != null) ? parent.getPath() : ".";
         entry.setPath(prefix + entry.getId() + ".");
         // Обновляем запись с путем
-        return mapper.toResponseAdminDto(repository.save(entry));
+        return dictionaryMapper.toResponseAdminDto(dictionaryRepository.save(entry));
     }
 
     public DictionaryAdminResponse getById(Long id) {
-        return repository.findById(id)
-                .map(mapper::toResponseAdminDto)
+        return dictionaryRepository.findById(id)
+                .map(dictionaryMapper::toResponseAdminDto)
                 .orElseThrow(() -> new EntityNotFoundException("Entry not found"));
     }
     public DictionaryResponseDto getByIdPublic(Long id) {
-        return repository.findById(id)
-                .map(mapper::toResponseDto)
+        return dictionaryRepository.findById(id)
+                .map(dictionaryMapper::toResponseDto)
                 .orElseThrow(() -> new EntityNotFoundException("Entry not found"));
     }
 
-
-    public List<DictionaryAdminResponse> getChildren(Long parentId, DictionaryType type) {
-        // Если parentId null — ищем корни, если нет — детей конкретного узла
-//        return repository.findAllByParentIdAndType(parentId, type)
-//                .stream()
-//                .map(mapper::toResponseDto)
-//                .toList();
-
-        return new ArrayList<DictionaryAdminResponse>();
-    }
-
+    //APPROVED
     @Transactional
     public List<DictionaryAdminResponse> createBulk(List<DictionaryEntryRequest> dtos) {
         return dtos.stream()
@@ -72,15 +81,19 @@ public class DictionaryService {
 
     @Transactional
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
+        if (!dictionaryRepository.existsById(id)) {
             throw new EntityNotFoundException("Entry not found");
         }
-        repository.deleteById(id);
+        dictionaryRepository.deleteById(id);
     }
 
     public List<DictionaryResponseDto> getByTypeAndEntityType(
             String type, Long entityTypeId
     ) {
         return List.of(DictionaryResponseDto.builder().build());
+    }
+
+    public List<DictionaryAdminResponse> getChildren(Long parentId, Long typeId) {
+        return List.of(DictionaryAdminResponse.builder().build());
     }
 }

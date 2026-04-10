@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.bulletin_board_backend.entity.enums.CategoryEntityType;
+
 
 import java.util.ArrayList;
 import java.util.List;

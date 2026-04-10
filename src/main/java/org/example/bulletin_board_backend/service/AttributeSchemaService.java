@@ -2,7 +2,7 @@ package org.example.bulletin_board_backend.service;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.dto.response.attribute.CategoryAttributesResponseDto;
@@ -29,7 +29,9 @@ public class AttributeSchemaService {
     private final AdvertisementCategoryRepository categoryRepository;
     private final AttributeMapper attributeMapper;
     private final DictionaryRepository dictionaryRepository;
+    private final DictionaryTypeRepository dictionaryTypeRepository;
     private final EntityTypeRepository  entityTypeRepository;
+
 
 
     //ok
@@ -56,10 +58,20 @@ public class AttributeSchemaService {
                     "REFERENCE" -> AttributeConfigValidator.validateReferenceConfig(
                     (ReferenceConfig) config,
                     entityTypeRepository,
-                    attributeRepository
+                    attributeRepository,
+                    dictionaryTypeRepository
             );
             case "RANGE" -> AttributeConfigValidator.validateRangeConfig((RangeConfig) config);
-            case "SELECT" -> AttributeConfigValidator.validateSelectConfig((SelectConfig) config);
+
+
+
+            case "SELECT" -> AttributeConfigValidator.validateSelectConfig(
+                    (SelectConfig) config,
+                    dictionaryRepository
+            );
+
+
+
             case "TEXT" -> AttributeConfigValidator.validateTextConfig((TextConfig) config);
             default -> throw new IllegalArgumentException("Неизвестный тип атрибута: " + config.getType());
         }

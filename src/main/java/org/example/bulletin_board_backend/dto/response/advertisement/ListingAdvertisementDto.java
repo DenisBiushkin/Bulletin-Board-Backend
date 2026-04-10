@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+//Объявление для ленты(карточки)
 public class ListingAdvertisementDto {
     private Long id;
     private String title;

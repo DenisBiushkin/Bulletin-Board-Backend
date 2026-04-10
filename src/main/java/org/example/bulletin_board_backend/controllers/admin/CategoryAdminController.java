@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.request.CategoryUpdateRequest;
-import org.example.bulletin_board_backend.dto.request.CreateAttributeRequest;
+import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
 import org.example.bulletin_board_backend.dto.response.util.PagedResponseDto;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;

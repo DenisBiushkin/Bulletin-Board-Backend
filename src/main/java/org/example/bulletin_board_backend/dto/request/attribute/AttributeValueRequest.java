@@ -1,4 +1,4 @@
-package org.example.bulletin_board_backend.dto.response.attribute;
+package org.example.bulletin_board_backend.dto.request.attribute;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
