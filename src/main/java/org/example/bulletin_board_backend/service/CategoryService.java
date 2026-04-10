@@ -159,17 +159,6 @@ public class CategoryService {
                 ()-> new RuntimeException("")
         );
         return categoryMapper.toCategoryAdminDto(categoryEntity);
-//        return CategoryAdminDto.builder()
-//                .id(categoryEntity.getId())
-//                .parentId(categoryEntity.getParent().getId())
-//                .name(categoryEntity.getName())
-//                .level(categoryEntity.getLevel())
-//                .slug(categoryEntity.getSlug())
-//                .sortOrder(categoryEntity.getSortOrder())
-//                .path(categoryEntity.getPath())
-//                .createdAt(categoryEntity.getCreatedAt())
-//               // .hasChilderns(!categoryEntity.getChildren().isEmpty())
-//                .build();
     }
 
     /// UTILITY METHODS ---WARNING--- Refactor
@@ -180,6 +169,7 @@ public class CategoryService {
         CategoriesEntity categoryEntity = CategoriesEntity.builder()
                 .path("")
                 .level(1)
+                .isLeaf(categoryAdminRequest.getIsLeaf())
                 .name(categoryAdminRequest.getCategoryName())
                 .slug(categoryAdminRequest.getSlug())
                 .sortOrder(0)

@@ -22,6 +22,7 @@ public class CategoryAdminDto {
     private String path;
     private Integer sortOrder;
     private Boolean active;
+    private Boolean isLeaf;
     private Boolean hasChildrens;
     private LocalDateTime createdAt;
 

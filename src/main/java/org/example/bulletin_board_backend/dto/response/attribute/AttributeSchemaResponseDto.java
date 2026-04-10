@@ -1,0 +1,23 @@
+package org.example.bulletin_board_backend.dto.response.attribute;
+
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeConfig;
+import org.example.bulletin_board_backend.entity.attribute.schema.AttributeType;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+//ЭТО СХЕМА
+public class AttributeSchemaResponseDto {
+    private Long id;
+    private String name;
+    private String label;
+    private AttributeType type;  // тип интерпретации JSON
+    private AttributeConfig config;
+
+}

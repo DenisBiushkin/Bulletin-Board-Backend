@@ -23,17 +23,22 @@ drop table bulletin_board.categories;
 --Materialized Path
 --Мигрировать потoм на Nested Sets
 drop  table bulletin_board.categories cascade ;
+
 create table bulletin_board.categories(
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) not null,
     --Adjacency List
     parent_id BIGINT REFERENCES bulletin_board.categories(id),
+    --ntтехническая суть
+    entity_types_id Bigint not null references bulletin_board.entity_types(id),
+    leaf BOOLEAN not null,
     --Materialized Path
     path Text not null ,
     slug VARCHAR(255) not null ,
     level INTEGER not null DEFAULT 1,
-    sort_order INTEGER,
+    sort_order INTEGER not null ,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (slug,parent_id)--
 );
 CREATE INDEX idx_category_parent_id ON bulletin_board.categories(parent_id);
@@ -93,6 +98,10 @@ create table bulletin_board.categories_attributes(
     id bigserial primary key,
     category_id BIGINT NOT NULL  references bulletin_board.categories(id) ON DELETE CASCADE,
     attribute_id BIGINT NOT NULL  references bulletin_board.attributes(id) ON DELETE CASCADE,
+    required boolean not null,
+    filterable boolean not null,
+    editable boolean not null,
+    sort_order integer not null,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     --TODO unique constrains

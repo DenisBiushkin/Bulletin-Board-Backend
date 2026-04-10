@@ -1,11 +1,15 @@
 package org.example.bulletin_board_backend.mapper;
 
 
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeSchemaResponseDto;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeValueResponse;
 import org.example.bulletin_board_backend.dto.response.attribute.SimpleAttributeValueResponse;
 import org.example.bulletin_board_backend.entity.AttributeSchemaEntity;
+import org.example.bulletin_board_backend.service.AttributeSchemaMapperService;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
@@ -15,6 +19,7 @@ import java.util.List;
 //Spring Bean-чтобы не забыть
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public abstract class AttributeMapper {
+
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
@@ -27,9 +32,7 @@ public abstract class AttributeMapper {
 
 
     @Mapping(target = "type", source = "attributeType")
-    public abstract AttributeResponseDto toResponse(AttributeSchemaEntity entity);
-
-
+    public abstract AttributeSchemaResponseDto toSchemaResponse(AttributeSchemaEntity entity);
 
     @Mapping(source = "label", target = "name")
     @Mapping(source = "labelValue", target = "value")
@@ -38,5 +41,9 @@ public abstract class AttributeMapper {
     @Mapping(target = "slug",source = "slag")
     public abstract SimpleAttributeValueResponse toSimpleResponse(AttributeValueResponse response);
 
-    public abstract List<AttributeResponseDto> toResponseList(List<AttributeSchemaEntity> entities);
+    public abstract List<AttributeSchemaResponseDto> toResponseList(List<AttributeSchemaEntity> entities);
+
+
+
+
 }

@@ -1,7 +1,15 @@
 package org.example.bulletin_board_backend.dto.response.attribute.config;
 
-import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.util.List;
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ReferenceConfigResponse extends AttributeConfigResponse {
     private String load; // "inline" | "dictionary"
     private Long entityTypeId ; // id технической сущности

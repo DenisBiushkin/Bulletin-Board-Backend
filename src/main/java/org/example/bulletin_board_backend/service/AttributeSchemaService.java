@@ -5,12 +5,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeSchemaResponseDto;
 import org.example.bulletin_board_backend.dto.response.attribute.CategoryAttributesResponseDto;
 import org.example.bulletin_board_backend.entity.AttributeSchemaEntity;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.entity.CategoryAttributeEntity;
 
 import org.example.bulletin_board_backend.entity.attribute.schema.*;
+import org.example.bulletin_board_backend.entity.enums.ValueMode;
 import org.example.bulletin_board_backend.mapper.AttributeMapper;
 import org.example.bulletin_board_backend.repository.*;
 import org.example.bulletin_board_backend.service.utility.AttributeConfigValidator;
@@ -32,11 +34,13 @@ public class AttributeSchemaService {
     private final DictionaryTypeRepository dictionaryTypeRepository;
     private final EntityTypeRepository  entityTypeRepository;
 
+    private final AttributeSchemaMapperService schemaMapper;
+
 
 
     //ok
     //TODO ADMIN ROLE
-    public AttributeResponseDto create(CreateAttributeRequest request) {
+    public AttributeSchemaResponseDto create(CreateAttributeRequest request) {
         AttributeConfig config = request.getConfig();
         if (attributeRepository.existsByName(request.getName())) {
             throw new RuntimeException("Attribute with name " + request.getName() + " already exists");
@@ -47,7 +51,7 @@ public class AttributeSchemaService {
 
         AttributeSchemaEntity attributeSchemaEntity = attributeMapper.toEntity(request);
         AttributeSchemaEntity result = attributeRepository.save(attributeSchemaEntity);
-        return attributeMapper.toResponse(result);
+        return attributeMapper.toSchemaResponse(result);
     }
 
 
@@ -97,16 +101,16 @@ public class AttributeSchemaService {
 
     //ok
     @Transactional(readOnly = true)
-    public AttributeResponseDto findById(Long id) {
+    public AttributeSchemaResponseDto findById(Long id) {
         AttributeSchemaEntity attribute = attributeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Attribute with id " + id + " not found"));
-        return attributeMapper.toResponse(attribute);
+        return attributeMapper.toSchemaResponse(attribute);
     }
 
 
     //TODO ADMIN ROLE
     @Transactional
-    public AttributeResponseDto update(Long id, UpdateAttributeRequest request) {
+    public AttributeSchemaResponseDto update(Long id, UpdateAttributeRequest request) {
         //Находим существующий атрибут
         AttributeSchemaEntity attribute = attributeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Attribute with id " + id + " not found"));
@@ -120,23 +124,24 @@ public class AttributeSchemaService {
 
         //Сохраняем обновленный атрибут
         AttributeSchemaEntity updated = attributeRepository.save(attribute);
-        return attributeMapper.toResponse(updated);
+        return attributeMapper.toSchemaResponse(updated);
     }
 
     //TODO база ляжет
     @Transactional(readOnly = true)
-    public List<AttributeResponseDto> findAll() {
+    public List<AttributeSchemaResponseDto> findAll() {
         List<AttributeSchemaEntity> attributes = attributeRepository.findAll();
         return attributeMapper.toResponseList(attributes);
     }
 
     @Transactional(readOnly = true)
-    public List<AttributeResponseDto> findByType(AttributeType type) {
+    public List<AttributeSchemaResponseDto> findByType(AttributeType type) {
         List<AttributeSchemaEntity> attributes = attributeRepository.findAttributeEntitiesByAttributeType((type));
         return attributeMapper.toResponseList(attributes);
     }
 
     @Transactional
+    //для создания
     public CategoryAttributesResponseDto attributesByCategoryId(
             Long categoryId
     ) {
@@ -147,8 +152,14 @@ public class AttributeSchemaService {
         //relations Categeory <-> Attribute
         List<CategoryAttributeEntity> attributeRelations =categoryAttributeRepository.findAllByCategoryId(categoryId);
 
-        List<AttributeResponseDto> attributeResponseDtos = attributeRelations.stream()
-                .map(it -> it.getAttribute()).map(attributeMapper::toResponse).toList();
+
+        List<AttributeResponseDto> attributeResponseDtos =
+                attributeRelations.stream()
+                        .map(CategoryAttributeEntity::getAttribute)
+                        .map(this::toResponse)
+                        .toList();
+
+
 
         CategoryAttributesResponseDto attributeCat = CategoryAttributesResponseDto.builder()
                 .categoryId(categoryId)
@@ -158,9 +169,29 @@ public class AttributeSchemaService {
         return attributeCat;
     }
 
+    private AttributeResponseDto toResponse(AttributeSchemaEntity entity) {
+
+        ValueMode valueMode=ValueMode.VALUE;
+        if (
+                ( entity.getAttributeType()==AttributeType.REFERENCE) ||
+                        ( entity.getAttributeType()==AttributeType.SELECT)
+            ){
+            valueMode=ValueMode.ID;
+        }
+
+        AttributeResponseDto dto = new AttributeResponseDto();
+        dto.setId(entity.getId());
+        dto.setName(entity.getName());
+        dto.setLabel(entity.getLabel());
+        dto.setType(entity.getAttributeType().name());
+        dto.setValueMode(valueMode);
+        dto.setConfig(schemaMapper.mapConfig(entity)); // см. ниже
+        return dto;
+    }
+
     //TODO база ляжет
     @Transactional(readOnly = true)
-    public List<AttributeResponseDto> findUnassigned() {
+    public List<AttributeSchemaResponseDto> findUnassigned() {
 //        // Находим все атрибуты
 //        List<AttributeEntity> allAttributes = attributeRepository.findAll();
 //

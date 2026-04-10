@@ -8,13 +8,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.example.bulletin_board_backend.dto.request.attribute.CategoryAttributeRequest;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeSchemaResponseDto;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.request.CategoryUpdateRequest;
 import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
 import org.example.bulletin_board_backend.dto.response.util.PagedResponseDto;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
 import org.example.bulletin_board_backend.service.CategoryAttributeService;
 import org.example.bulletin_board_backend.service.CategoryService;
 import org.springframework.http.HttpStatus;
@@ -34,7 +35,9 @@ public class CategoryAdminController {
 
     @Operation(summary = "Создать категорию объявления", description = "В ответе возвращается объект CategoryAdminDto c расширенными полями")
     @PostMapping
-    public  ResponseEntity<ApiResponse<CategoryAdminDto>> createCategoryAdmin(@RequestBody CategoryAdminRequest categoryAdminRequest) {
+    public  ResponseEntity<ApiResponse<CategoryAdminDto>> createCategoryAdmin(
+            @RequestBody CategoryAdminRequest categoryAdminRequest
+    ) {
         CategoryAdminDto dto=categoryService.create(categoryAdminRequest);
         return ResponseEntity.ok(ApiResponse.success(dto));
       //  return CategoryAdminDto.builder().name(categoryAdminDto.getName()).build();
@@ -81,7 +84,7 @@ public class CategoryAdminController {
             summary = "Получить все атрибуты категории",
             description = "Возвращает список всех атрибутов, связанных с указанной категорией"
     )
-    public ResponseEntity<List<AttributeResponseDto>> getCategoryAttributes(
+    public ResponseEntity<List<AttributeSchemaResponseDto>> getCategoryAttributes(
             @Parameter(description = "ID категории", required = true, example = "1")
             @PathVariable Long categoryId) {
         return ResponseEntity.ok(categoryAttributeService.findByCategoryId(categoryId));
@@ -96,8 +99,10 @@ public class CategoryAdminController {
             @Parameter(description = "ID категории", required = true, example = "1")
             @PathVariable Long categoryId,
             @Parameter(description = "ID атрибута", required = true, example = "5")
-            @PathVariable Long attributeId) {
-        categoryAttributeService.assignAttribute(categoryId, attributeId);
+            @PathVariable Long attributeId,
+            @RequestBody CategoryAttributeRequest settings
+    ) {
+        categoryAttributeService.assignAttribute(categoryId, attributeId,settings);
         return ResponseEntity.ok().build();
     }
 
@@ -120,12 +125,12 @@ public class CategoryAdminController {
             summary = "Создать и привязать атрибут к категории",
             description = "Создает новый атрибут и сразу привязывает его к указанной категории. Требуется роль ADMIN."
     )
-    public ResponseEntity<AttributeResponseDto> createAndAssignAttribute(
+    public ResponseEntity<AttributeSchemaResponseDto> createAndAssignAttribute(
             @Parameter(description = "ID категории", required = true, example = "1")
             @PathVariable Long categoryId,
             @Parameter(description = "Данные для создания атрибута", required = true)
             @Valid @RequestBody CreateAttributeRequest request) {
-        AttributeResponseDto attribute = categoryAttributeService.createAndAssign(categoryId, request);
+        AttributeSchemaResponseDto attribute = categoryAttributeService.createAndAssign(categoryId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(attribute);
     }
 

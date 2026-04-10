@@ -41,11 +41,6 @@ public class AttributeSchemaEntity {
     @Column(name = "type")
     private AttributeType attributeType;
 
-    //поле нужно хранить как JSON
-//    @JdbcTypeCode(SqlTypes.JSON)
-//    @Column(columnDefinition = "jsonb",name ="config")
-//    private AttributeConfig config;
-
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb",name ="config")
     private AttributeConfig config;

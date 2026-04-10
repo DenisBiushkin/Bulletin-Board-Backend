@@ -17,5 +17,6 @@ public class CategoryResponseDto {
     private String slag;
     private Integer level;
     private Boolean hasChildren;
+    private Boolean isLeaf;
 
 }

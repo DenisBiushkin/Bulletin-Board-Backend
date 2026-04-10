@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Null;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.UpdateAttributeRequest;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeSchemaResponseDto;
 import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,10 +34,10 @@ public class AdminAttributeSchemaController {
             summary = "Создать атрибут",
             description = "Создает новый атрибут без привязки к категории. Требуется роль ADMIN."
     )
-    public ResponseEntity<ApiResponse<AttributeResponseDto>> createAttribute(
+    public ResponseEntity<ApiResponse<AttributeSchemaResponseDto>> createAttribute(
             @Parameter(description = "Данные для создания атрибута", required = true)
             @RequestBody CreateAttributeRequest request) {
-        AttributeResponseDto attribute = attributeSchemaService.create(request);
+        AttributeSchemaResponseDto attribute = attributeSchemaService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(attribute));
     }
 
@@ -49,7 +49,7 @@ public class AdminAttributeSchemaController {
             summary = "Обновить атрибут",
             description = "Обновляет данные существующего атрибута. Требуется роль ADMIN."
     )
-    public ResponseEntity<ApiResponse<AttributeResponseDto>> updateAttribute(
+    public ResponseEntity<ApiResponse<AttributeSchemaResponseDto>> updateAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id,
             @Parameter(description = "Данные для обновления атрибута", required = true)
@@ -77,7 +77,7 @@ public class AdminAttributeSchemaController {
             summary = "Получить непривязанные атрибуты",
             description = "Возвращает список атрибутов, которые не привязаны ни к одной категории"
     )
-    public ResponseEntity<List<AttributeResponseDto>> getUnassignedAttributes() {
+    public ResponseEntity<List<AttributeSchemaResponseDto>> getUnassignedAttributes() {
         return ResponseEntity.ok(attributeSchemaService.findUnassigned());
     }
 
@@ -86,7 +86,7 @@ public class AdminAttributeSchemaController {
             summary = "Получить все схемы атрибутов",
             description = "Возвращает список схем атрибутов"
     )
-    public ResponseEntity<List<AttributeResponseDto>> getAllAttributesSchema() {
+    public ResponseEntity<List<AttributeSchemaResponseDto>> getAllAttributesSchema() {
         return ResponseEntity.ok(attributeSchemaService.findAll());
     }
 }

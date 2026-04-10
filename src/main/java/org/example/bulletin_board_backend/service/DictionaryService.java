@@ -4,6 +4,8 @@ package org.example.bulletin_board_backend.service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.bulletin_board_backend.dto.request.DictionaryEntryRequest;
+import org.example.bulletin_board_backend.dto.response.attribute.config.OptionResponse;
+import org.example.bulletin_board_backend.dto.response.attribute.config.ReferenceValueResponse;
 import org.example.bulletin_board_backend.dto.response.dictionary.DictionaryAdminResponse;
 import org.example.bulletin_board_backend.dto.response.dictionary.DictionaryResponseDto;
 import org.example.bulletin_board_backend.entity.DictionaryEntriesEntity;
@@ -96,4 +98,6 @@ public class DictionaryService {
     public List<DictionaryAdminResponse> getChildren(Long parentId, Long typeId) {
         return List.of(DictionaryAdminResponse.builder().build());
     }
+
+
 }

@@ -24,4 +24,8 @@ public class CategoryAdminRequest {
     @NotBlank
     private String slug;
 
+    @NotNull
+    private Boolean isLeaf; //является ли категория листиком
+    // ( можно ли создать от неё объявление или дальше надо брать детей)
+
 }

@@ -147,18 +147,19 @@ public class AttributesValueService {
 
     }
 
-
     private AdAttributeValueEntity mapToEntity(Long adId, AttributeValueRequest req, AttributeSchemaEntity attributeSchemaEntity) {
         AdAttributeValueEntity entity = new AdAttributeValueEntity();
+        //есть ли объявление
         AdvertisementEntity advertisementEntity = advertisementRepository.findById(adId).orElseThrow(
                 EntityNotFoundException::new);
         entity.setAdvertisement(advertisementEntity);
         entity.setAttributeSchema(attributeSchemaEntity);
 
+        //значение как ссылка (оно уже есть в базе надо просто привязать)
         if (req.getUsingValueId()) {
             // Обработка REFERENCE и SELECT (ссылки на словари)
             Long dictId = req.getValueId();
-
+            //В действительности существует ли это значение
             DictionaryEntriesEntity entry = dictionaryRepository.findById(dictId)
                     .orElseThrow(() -> new EntityNotFoundException("Запись в словаре не найдена: " + dictId));
 
@@ -169,7 +170,7 @@ public class AttributesValueService {
 
             switch (attributeSchemaEntity.getAttributeType()) {
                 case RANGE -> entity.setNumberValue(Double.parseDouble(rawValue));
-                case TEXT, SELECT -> entity.setStringValue(rawValue);
+                case TEXT -> entity.setStringValue(rawValue);
                 default -> throw new IllegalArgumentException("Тип " + attributeSchemaEntity.getAttributeType() + " не поддерживает текстовый ввод");
             }
         }

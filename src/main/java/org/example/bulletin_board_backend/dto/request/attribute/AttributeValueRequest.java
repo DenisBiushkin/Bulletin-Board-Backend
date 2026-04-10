@@ -24,6 +24,7 @@ public class AttributeValueRequest {
     @NotNull
     private Long attributeId;
     @NotNull
+    //TODO заменить на ValueMode включая логику
     private Boolean usingValueId;
     private Long valueId;
     private String value;

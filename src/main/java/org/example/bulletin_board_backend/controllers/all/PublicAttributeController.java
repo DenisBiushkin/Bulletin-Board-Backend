@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeSchemaResponseDto;
 import org.example.bulletin_board_backend.entity.attribute.schema.AttributeType;
 import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +32,7 @@ public class PublicAttributeController {
             summary = "Получить атрибут по ID",
             description = "Возвращает атрибута по его идентификатору"
     )
-    public ResponseEntity<ApiResponse<AttributeResponseDto>> getAttribute(
+    public ResponseEntity<ApiResponse<AttributeSchemaResponseDto>> getAttribute(
             @Parameter(description = "ID атрибута", required = true, example = "1")
             @PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(attributeSchemaService.findById(id)));
@@ -43,7 +43,7 @@ public class PublicAttributeController {
             summary = "Найти атрибуты по типу",
             description = "Возвращает список атрибутов указанного типа"
     )
-    public ResponseEntity<List<AttributeResponseDto>> getByType(
+    public ResponseEntity<List<AttributeSchemaResponseDto>> getByType(
             @Parameter(description = "Тип атрибута (SELECT, NUMBER)", required = true, example = "SELECT")
             @PathVariable AttributeType type) {
         return ResponseEntity.ok(attributeSchemaService.findByType(type));

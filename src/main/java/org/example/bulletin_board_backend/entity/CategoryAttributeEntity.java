@@ -31,6 +31,18 @@ public class CategoryAttributeEntity {
     @JoinColumn(name = "attribute_id", nullable = false)
     private AttributeSchemaEntity attribute;
 
+    @Column(name = "required", nullable = false)
+    private Boolean isRequired;//обязателен для категории
+
+    @Column(name = "filterable", nullable = false)
+    private Boolean isFilterable;//участвует в фильтрации
+
+    @Column(name = "editable", nullable = false)
+    private Boolean isEditable;//доступен для записи в карточку
+
+    @Column(name = "sort_order", nullable = false)
+    private Integer sortOrder;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

@@ -3,8 +3,9 @@ package org.example.bulletin_board_backend.service;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.bulletin_board_backend.dto.request.attribute.CategoryAttributeRequest;
 import org.example.bulletin_board_backend.dto.request.attribute.CreateAttributeRequest;
-import org.example.bulletin_board_backend.dto.response.attribute.AttributeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.AttributeSchemaResponseDto;
 import org.example.bulletin_board_backend.entity.AttributeSchemaEntity;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
 import org.example.bulletin_board_backend.entity.CategoryAttributeEntity;
@@ -32,7 +33,7 @@ public class CategoryAttributeService {
     /**
      * Получить все атрибуты категории
      */
-    public @Nullable List<AttributeResponseDto> findByCategoryId(Long categoryId) {
+    public @Nullable List<AttributeSchemaResponseDto> findByCategoryId(Long categoryId) {
         CategoriesEntity category = categoriesRepository.findById(categoryId)
                 .orElseThrow(() -> new EntityNotFoundException("Категория не найдена: " + categoryId));
 
@@ -40,14 +41,14 @@ public class CategoryAttributeService {
                 categoryAttributeRepository.findAllByCategoryId(categoryId);
 
         return links.stream()
-                .map(link -> attributeMapper.toResponse(link.getAttribute()))
+                .map(link -> attributeMapper.toSchemaResponse(link.getAttribute()))
                 .toList();
     }
 
     /**
      * Назначить один атрибут категории
      */
-    public void assignAttribute(Long categoryId, Long attributeId) {
+    public void assignAttribute(Long categoryId, Long attributeId, CategoryAttributeRequest settings ) {
 
         CategoriesEntity category = categoriesRepository.findById(categoryId)
                 .orElseThrow(() -> new EntityNotFoundException("Категория не найдена: " + categoryId));
@@ -61,7 +62,12 @@ public class CategoryAttributeService {
             throw new RuntimeException("Атрибут уже назначен категории");
         }
 
-        CategoryAttributeEntity link = new CategoryAttributeEntity();
+        CategoryAttributeEntity link =CategoryAttributeEntity.builder()
+                .isEditable(settings.getEditable())
+                .isRequired(settings.getRequired())
+                .isFilterable(settings.getFilterable())
+                .sortOrder(settings.getSortOrder())
+                .build();
         link.setCategory(category);
         link.setAttribute(attribute);
 
@@ -127,7 +133,7 @@ public class CategoryAttributeService {
     /**
      * Создать атрибут и сразу назначить категории
      */
-    public AttributeResponseDto createAndAssign(Long categoryId, @Valid CreateAttributeRequest request) {
+    public AttributeSchemaResponseDto createAndAssign(Long categoryId, @Valid CreateAttributeRequest request) {
 
         CategoriesEntity category = categoriesRepository.findById(categoryId)
                 .orElseThrow(() -> new EntityNotFoundException("Категория не найдена: " + categoryId));
@@ -148,6 +154,6 @@ public class CategoryAttributeService {
 
         categoryAttributeRepository.save(link);
 
-        return attributeMapper.toResponse(attribute);
+        return attributeMapper.toSchemaResponse(attribute);
     }
 }

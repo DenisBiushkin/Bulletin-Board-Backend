@@ -90,7 +90,8 @@ public class CategoryController {
     public ResponseEntity<ApiResponse<CategoryAttributesResponseDto>> getCategoryAttributesByCategoryId(
             @PathVariable("id")  @Min(1) Long categoryId
     ){
-        CategoryAttributesResponseDto categoryAttributes = attributeSchemaService.attributesByCategoryId(categoryId);
+        CategoryAttributesResponseDto categoryAttributes = attributeSchemaService
+                .attributesByCategoryId(categoryId);
         return ResponseEntity.ok(ApiResponse.success(categoryAttributes));
     }
 
