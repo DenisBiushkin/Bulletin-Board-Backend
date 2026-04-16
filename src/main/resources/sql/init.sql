@@ -51,28 +51,6 @@ create table bulletin_board.advertisements(
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-create table bulletin_board.files(
-    id BIGSERIAL PRIMARY KEY,
-    created_id BIGSERIAL references bulletin_board.users(id) not null,
-    file_name VARCHAR(500) not null,
-    original_name VARCHAR(256) not null,
-    mime_type VARCHAR(128) not null,
-    entity_type VARCHAR(128) not null,--к какой таблице чтобы не делать пустые many-to-many
-    size BIGINT not null,
-    url VARCHAR(500),
-    created_at timestamp not null
-);
-
---потом переделать в separete entity
-create table bulletin_board.advertisement_files(
-    id BIGSERIAL PRIMARY KEY,
-    advert_id BIGSERIAL REFERENCES bulletin_board.advertisements(id) not null,
-    files_id  BIGSERIAL REFERENCES bulletin_board.files(id) not null,
-    position INTEGER NOT NULL
-);
-
-
-
 CREATE TABLE bulletin_board.comments (
   id BIGSERIAL PRIMARY KEY,
   advertisement_id BIGINT NOT NULL REFERENCES bulletin_board.advertisements(id) ON DELETE CASCADE,

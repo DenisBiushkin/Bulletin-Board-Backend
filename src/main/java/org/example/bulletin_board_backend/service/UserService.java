@@ -1,7 +1,6 @@
 package org.example.bulletin_board_backend.service;
 
 
-import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.UserRequest;
 import org.example.bulletin_board_backend.dto.response.UserResponseDto;
 import org.example.bulletin_board_backend.entity.UserEntity;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Slf4j
 //DaoAuthenticationProvider
 public class UserService implements UserDetailsService {
 
@@ -47,7 +45,6 @@ public class UserService implements UserDetailsService {
                 .passwordHash(userRequest.getPassword())
                 .build();
         UserEntity updated = userRepository.save(userEntity);
-        log.info("User created successfully: userId={}, Username={}",updated.getId(),updated.getUsername());
         return userMapper.toDto(updated);
     }
 

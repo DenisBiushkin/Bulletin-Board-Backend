@@ -23,7 +23,6 @@ public class AdvertisementMapper implements Mapper<AdvertisementEntity, Advertis
                 .build();
     }
 
-
     @Override
     public AdvertisementEntity toEntity(AdvertisementDto data) {
         throw new IllegalArgumentException("Допиши метод болван");
