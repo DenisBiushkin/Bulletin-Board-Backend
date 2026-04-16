@@ -267,6 +267,28 @@ public class AdvertisementSearchService {
     ) {
         List<Predicate> predicates = new ArrayList<>();
 
+        //Свежее что сырое
+
+        //3 нижних IF это для базового поиска
+        //цена и имя объявления это характеристики ОБЪЯВЛЕНИЯ а не ТОВАРА
+        //важно отличать это
+
+        //Поиск по названию (без учета регистра)
+        if (request.getQuery() != null && !request.getQuery().isBlank()) {
+            String searchText = "%" + request.getQuery().toLowerCase() + "%";
+            predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), searchText));
+        }
+
+        //Фильтр по минимальной цене
+        if (request.getMinPrice() != null) {
+            predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("price"), request.getMinPrice()));
+        }
+
+        //Фильтр по максимальной цене
+        if (request.getMaxPrice() != null) {
+            predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("price"), request.getMaxPrice()));
+        }
+
         // базовые условия
         //так то по хороше дропнуть это условие
         //TODO проверка на существование categoryId
