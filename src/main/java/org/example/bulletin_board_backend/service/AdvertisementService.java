@@ -38,17 +38,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RequiredArgsConstructor
 @Slf4j
 public class AdvertisementService {
-
-    private final AdvertisementRepository advertisementRepository;
-    private final AdvertisementCategoryRepository  categoryRepository;
-
+    //Service
     private final FileFacadeService fileFacadeService;
     private final AttributesValueService attributesValueService;
 
+    //Repository
+    private final AdvertisementRepository advertisementRepository;
+    private final AdvertisementCategoryRepository  categoryRepository;
     private final FileMetaDataRepository fileMetaDataRepository;
     private final UserRepository userRepository;
     private final AdvertisementFileRepository advertisementFileRepository;
 
+    //Mapper
     private final AdvertisementMapper advertisementMapper;
     private final FileMapper  fileMapper;
     private final AttributeMapper attributeMapper;
@@ -57,16 +58,25 @@ public class AdvertisementService {
     //Только для авторизованных пользователей ADMIN USER
     @Transactional
     public AdvertisementDto create(
-            AdvertisementRequestDto advertisementRequestDto
+            AdvertisementRequestDto advRequestDto
     ){
-        if(!categoryRepository.existsById(advertisementRequestDto.getCategory_id())){
+        if(!categoryRepository.existsById(advRequestDto.getCategory_id())){
             throw new IllegalArgumentException("Category does not exist");
         }
-        if (!userRepository.existsById(advertisementRequestDto.getUser_id())) {
+        if (!userRepository.existsById(advRequestDto.getUser_id())) {
             throw new IllegalArgumentException("User does not exist");
         }
-        AdvertisementEntity entity =  buildAdvertisementEntity(advertisementRequestDto);
-        var updatedEntity = advertisementRepository.save(entity);
+        AdvertisementEntity entity =  buildAdvertisementEntity(advRequestDto);
+        var updatedEntity = advertisementRepository.saveAndFlush(entity);
+        //TODO Сделать объявление Deactive
+        //TODO Объявление должно уже БЫТЬ перед сохранением характеристик
+        advertisementRepository.flush();
+        attributesValueService.saveAttributes(
+                updatedEntity.getId(),
+                advRequestDto.getCategory_id(),
+                advRequestDto.getAttributeValue()
+                );
+        //TODO Сделать объявление Active
         return advertisementMapper.toDto(updatedEntity);
     }
 
@@ -99,12 +109,11 @@ public class AdvertisementService {
 
         list.stream().peek(
                 listingAdvertisementDto ->
-                        listingAdvertisementDto.setAttributes(getTopFiveAttributes(listingAdvertisementDto.getId()))
+                        listingAdvertisementDto.setAttributes(
+                                getTopFiveAttributes(listingAdvertisementDto.getId())
+                        )
         ).toList();
        // List<FileResponseDto> listFiles = getFilesAdvertisementById();
-
-
-
         var meta = MetaResponseDto.builder()
                 .total((long) list.size())
                 .offest((long)offset)

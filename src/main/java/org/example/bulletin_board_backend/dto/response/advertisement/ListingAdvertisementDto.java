@@ -29,6 +29,6 @@ public class ListingAdvertisementDto {
     private String mainPhotoUrl;
     // Инфа о барыге
     private ShortSellerInfo sellerInfo;
-    private List<SimpleAttributeValueResponse> attributes; //мб только если важное отважное
+    private List<SimpleAttributeValueResponse> attributes; //мб только если важное отважное пару штук
     private LocalDateTime createdAt;
 }

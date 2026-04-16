@@ -111,7 +111,6 @@ public class AttributesValueService {
        }
 
        //все разрешенные ID атрибутов для данной категории из таблицы связи
-
        Set<Long> allowedAttributeIds = categoryAttributeRepository.findAllAttributeIdsByCategoryId(categoryId);
 
        // все присланные атрибуты разрешены для этой категории

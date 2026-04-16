@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 public class AttributeFilterRequest {
 
-    private Long attributeId; // slug или id
+    private Long attributeId; //id
 
     // для SELECT и REFERENCE (оба через ID)
     private List<Long> dictionaryIds;

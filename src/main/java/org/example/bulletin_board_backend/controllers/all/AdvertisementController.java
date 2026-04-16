@@ -6,14 +6,21 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bulletin_board_backend.dto.request.AdvertisementSearchRequest;
 import org.example.bulletin_board_backend.dto.response.advertisement.ListingAdvertisementDto;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.AdvertisementRequestDto;
 import org.example.bulletin_board_backend.dto.response.advertisement.AdvertisementDto;
 import org.example.bulletin_board_backend.dto.response.file.FileResponseDto;
 import org.example.bulletin_board_backend.dto.response.util.PagedResponseDto;
+import org.example.bulletin_board_backend.entity.AdvertisementEntity;
+import org.example.bulletin_board_backend.service.AdvertisementSearchService;
 import org.example.bulletin_board_backend.service.AdvertisementService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,13 +32,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/public/advertisements")
 @Tag(name = "Публичный контроллер объявлений", description = "Позволяет получать/редактировать расширенную информацию")
+@RequiredArgsConstructor
 public class AdvertisementController {
 
     private final AdvertisementService  advertisementService;
 
-    AdvertisementController(AdvertisementService advertisementService) {
-        this.advertisementService = advertisementService;
-    }
+    private final AdvertisementSearchService searchService;
+
+
     //Доработать по параметрам
 
 
@@ -46,10 +54,6 @@ public class AdvertisementController {
         var data = advertisementService.getPagedListAdvertisements(offset, limit);
         return ResponseEntity.ok(ApiResponse.success(data));
     }
-
-
-
-
 
     @GetMapping("/{id}")
     @Operation(summary = "Получение объявления по id", description = "")
@@ -68,6 +72,18 @@ public class AdvertisementController {
         return ResponseEntity.ok(ApiResponse.success(advertisementDto));
     }
 
+
+    @Operation(summary = "Поиск объявлений по фильтрам",
+            description = "Тестирование даже не нюхало этот endpoint")
+    @PostMapping("/search")
+    public  ResponseEntity<ApiResponse< PagedResponseDto<ListingAdvertisementDto>>> search(
+            @RequestBody AdvertisementSearchRequest request
+    ) {
+
+        PagedResponseDto<ListingAdvertisementDto> list =searchService.searchAdvertisement(request);
+
+       return ResponseEntity.ok(ApiResponse.success(list));
+    }
     // ---------Операции с файлами-------
     @PostMapping("/{adId}/files")
     @Operation(summary = "Добавление файлов к объявлению", description = "Возращается список files c url")
@@ -117,6 +133,8 @@ public class AdvertisementController {
         advertisementService.updateFilesPositionsAdvertisement(userId,advertisementId,positionsId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
+
+
 
 
 }
