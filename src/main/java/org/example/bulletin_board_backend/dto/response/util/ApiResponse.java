@@ -1,9 +1,7 @@
-package org.example.bulletin_board_backend.dto;
+package org.example.bulletin_board_backend.dto.response.util;
 
 import lombok.*;
-import lombok.experimental.UtilityClass;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor

@@ -2,34 +2,27 @@ package org.example.bulletin_board_backend.service;
 
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
 import org.example.bulletin_board_backend.dto.request.CategoryUpdateRequest;
-import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
-import org.example.bulletin_board_backend.dto.response.CategoryBreadCrumbDto;
-import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
-import org.example.bulletin_board_backend.dto.response.CategoryTreeResponseDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryBreadCrumbDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryResponseDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryTreeResponseDto;
 import org.example.bulletin_board_backend.entity.CategoriesEntity;
-import org.example.bulletin_board_backend.mapper.CategoryAdminMapper;
 import org.example.bulletin_board_backend.mapper.CategoryMapper;
 import org.example.bulletin_board_backend.repository.AdvertisementCategoryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class CategoryService {
 
-    private final CategoryAdminMapper categoryAdminMapper;
     private final AdvertisementCategoryRepository categoryRepository;
 
     private final CategoryMapper categoryMapper;
@@ -166,17 +159,6 @@ public class CategoryService {
                 ()-> new RuntimeException("")
         );
         return categoryMapper.toCategoryAdminDto(categoryEntity);
-//        return CategoryAdminDto.builder()
-//                .id(categoryEntity.getId())
-//                .parentId(categoryEntity.getParent().getId())
-//                .name(categoryEntity.getName())
-//                .level(categoryEntity.getLevel())
-//                .slug(categoryEntity.getSlug())
-//                .sortOrder(categoryEntity.getSortOrder())
-//                .path(categoryEntity.getPath())
-//                .createdAt(categoryEntity.getCreatedAt())
-//               // .hasChilderns(!categoryEntity.getChildren().isEmpty())
-//                .build();
     }
 
     /// UTILITY METHODS ---WARNING--- Refactor
@@ -187,6 +169,7 @@ public class CategoryService {
         CategoriesEntity categoryEntity = CategoriesEntity.builder()
                 .path("")
                 .level(1)
+                .isLeaf(categoryAdminRequest.getIsLeaf())
                 .name(categoryAdminRequest.getCategoryName())
                 .slug(categoryAdminRequest.getSlug())
                 .sortOrder(0)
@@ -195,4 +178,10 @@ public class CategoryService {
         return categoryEntity;
     }
 
+    public List<CategoryResponseDto> getRootCategories(
+    ) {
+        List<CategoriesEntity> categoryEntityList = categoryRepository
+                .findRootCategories();
+        return categoryEntityList.stream().map(categoryMapper::toResponseDto).toList();
+    }
 }

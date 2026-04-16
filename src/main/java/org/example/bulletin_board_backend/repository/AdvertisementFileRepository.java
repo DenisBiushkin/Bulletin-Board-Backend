@@ -17,4 +17,6 @@ public interface AdvertisementFileRepository extends JpaRepository<Advertisement
             "ORDER BY af.position ASC")
     List<AdvertisementFileEntity> findAllByAdvertisementId(
             @Param("advertisementId") Long advertisementId);
+
+
 }

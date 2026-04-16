@@ -1,4 +1,4 @@
-package org.example.bulletin_board_backend.dto.response;
+package org.example.bulletin_board_backend.dto.response.category;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +22,7 @@ public class CategoryAdminDto {
     private String path;
     private Integer sortOrder;
     private Boolean active;
+    private Boolean isLeaf;
     private Boolean hasChildrens;
     private LocalDateTime createdAt;
 

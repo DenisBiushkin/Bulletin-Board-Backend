@@ -4,10 +4,13 @@ package org.example.bulletin_board_backend.controllers.all;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
-import org.example.bulletin_board_backend.dto.ApiResponse;
-import org.example.bulletin_board_backend.dto.response.CategoryBreadCrumbDto;
-import org.example.bulletin_board_backend.dto.response.CategoryResponseDto;
-import org.example.bulletin_board_backend.dto.response.CategoryTreeResponseDto;
+import lombok.RequiredArgsConstructor;
+import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
+import org.example.bulletin_board_backend.dto.response.category.CategoryBreadCrumbDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryResponseDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryTreeResponseDto;
+import org.example.bulletin_board_backend.dto.response.attribute.CategoryAttributesResponseDto;
+import org.example.bulletin_board_backend.service.AttributeSchemaService;
 import org.example.bulletin_board_backend.service.CategoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,16 +20,14 @@ import java.util.List;
 
 //Доступен всем
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/public/categories")
 @Tag(name = "Публичный контроллер категорий", description = "Позволяет получать категории товаров")
 public class CategoryController {
     //применяем ресурсную модель Url
     //т.е какие ресурсы children,parent
-    private CategoryService categoryService;
-
-    CategoryController(CategoryService categoryService) {
-        this.categoryService = categoryService;
-    }
+    private final CategoryService categoryService;
+    private final AttributeSchemaService attributeSchemaService;
 
     //получить дерево начиная с {id}
     //tree — это не ресурс, а представление данных
@@ -82,5 +83,26 @@ public class CategoryController {
         List<CategoryBreadCrumbDto> list = categoryService.getBreadCrumbsById(categoryId);
         return ResponseEntity.ok(ApiResponse.success(list));
     }
+
+    //Атрибуты для конкретной категории
+    @GetMapping("/{id}/attributes")
+    @Operation(summary = "Список доступных атрибутов категории по Id",description = "")
+    public ResponseEntity<ApiResponse<CategoryAttributesResponseDto>> getCategoryAttributesByCategoryId(
+            @PathVariable("id")  @Min(1) Long categoryId
+    ){
+        CategoryAttributesResponseDto categoryAttributes = attributeSchemaService
+                .attributesByCategoryId(categoryId);
+        return ResponseEntity.ok(ApiResponse.success(categoryAttributes));
+    }
+
+    @GetMapping("/roots")
+    @Operation(summary = "Список основных(root) катергорий",description = "")
+    public ResponseEntity<ApiResponse<List<CategoryResponseDto>>>  getRootCategories(
+
+    ){
+        List<CategoryResponseDto> categoryResponseDtoList =categoryService.getRootCategories();
+        return ResponseEntity.ok(ApiResponse.success(categoryResponseDtoList));
+    }
+
 
 }

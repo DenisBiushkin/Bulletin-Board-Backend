@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: denisB
+      preConditions:
+        - onFail: MARK_RAN # Если проверка не прошла, пометить как "выполнено"
+          not:
+            tableExists:
+              tableName: entity_types
+              schemaName: bulletin_board
+      changes:
+        - createTable:
+            tableName: entity_types
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false

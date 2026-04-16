@@ -1,18 +1,16 @@
 package org.example.bulletin_board_backend.service;
-import jakarta.persistence.metamodel.EntityType;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.example.bulletin_board_backend.dto.response.FileMetadataResponse;
-import org.example.bulletin_board_backend.dto.response.FileResponseDto;
+import org.example.bulletin_board_backend.dto.response.file.FileMetadataResponse;
+import org.example.bulletin_board_backend.dto.response.file.FileResponseDto;
 import org.example.bulletin_board_backend.entity.FileMetaDataEntity;
 import org.example.bulletin_board_backend.entity.UserEntity;
 import org.example.bulletin_board_backend.entity.enums.FileOwnerType;
 import org.example.bulletin_board_backend.exception.FileCountException;
 import org.example.bulletin_board_backend.exception.FileForbiddenException;
 import org.example.bulletin_board_backend.exception.FileTypeException;
-import org.example.bulletin_board_backend.exception.ResourceAccessException;
 import org.example.bulletin_board_backend.mapper.FileMapper;
 import org.example.bulletin_board_backend.minio.FileStorageInfo;
 import org.example.bulletin_board_backend.repository.FileMetaDataRepository;

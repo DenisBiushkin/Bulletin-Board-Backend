@@ -64,6 +64,12 @@ dependencies {
     //Minio
     implementation 'io.minio:minio:8.6.0'
 
+    //liquibase
+    implementation 'org.springframework.boot:spring-boot-starter-liquibase'
+
+    //criteria (надеюсь не ляжет)
+    annotationProcessor("org.hibernate.orm:hibernate-jpamodelgen:7.2.4.Final")
+
 
 }
 

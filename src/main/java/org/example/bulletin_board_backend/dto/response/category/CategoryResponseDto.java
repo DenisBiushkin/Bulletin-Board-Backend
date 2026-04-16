@@ -1,4 +1,4 @@
-package org.example.bulletin_board_backend.dto.response;
+package org.example.bulletin_board_backend.dto.response.category;
 
 
 import lombok.AllArgsConstructor;
@@ -17,5 +17,6 @@ public class CategoryResponseDto {
     private String slag;
     private Integer level;
     private Boolean hasChildren;
+    private Boolean isLeaf;
 
 }

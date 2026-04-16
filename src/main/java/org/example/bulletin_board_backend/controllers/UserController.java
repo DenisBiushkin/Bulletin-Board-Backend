@@ -2,7 +2,7 @@ package org.example.bulletin_board_backend.controllers;
 
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.example.bulletin_board_backend.dto.ApiResponse;
+import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.UserRequest;
 import org.example.bulletin_board_backend.dto.response.UserResponseDto;
 import org.example.bulletin_board_backend.service.UserService;

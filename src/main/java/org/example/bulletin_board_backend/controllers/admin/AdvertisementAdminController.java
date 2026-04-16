@@ -1,9 +1,9 @@
 package org.example.bulletin_board_backend.controllers.admin;
 
 
-import org.example.bulletin_board_backend.dto.ApiResponse;
+import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.CategoryAdminRequest;
-import org.example.bulletin_board_backend.dto.response.CategoryAdminDto;
+import org.example.bulletin_board_backend.dto.response.category.CategoryAdminDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

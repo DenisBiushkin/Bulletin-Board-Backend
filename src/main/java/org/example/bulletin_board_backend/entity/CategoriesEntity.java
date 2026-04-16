@@ -48,8 +48,17 @@ public class CategoriesEntity {
     @Formula("(SELECT COUNT(*) > 0 FROM bulletin_board.categories c WHERE c.parent_id = id)")
     private Boolean hasChildren;
 
+    @Column(name = "leaf")
+    private Boolean isLeaf;
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
     private List<CategoriesEntity> children = new ArrayList<>();
+
+    //TODO убрать потом Eager
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "entity_types_id", nullable = false)
+    private EntityTypeEntity entityTypesEntities ;
 
     public void addParent(CategoriesEntity parent){
         this.parent = parent;
