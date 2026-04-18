@@ -19,4 +19,6 @@ public interface UserRepository extends JpaRepository<UserEntity,Long> {
     List<UserEntity> getUserEntityByUsername(String username);
 
     Optional<UserEntity> findByUsername(String username);
+
+    List<UserEntity> findByKeycloakId(String keycloakId);
 }

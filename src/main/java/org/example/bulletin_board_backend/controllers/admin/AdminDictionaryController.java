@@ -1,6 +1,7 @@
 package org.example.bulletin_board_backend.controllers.admin;
 
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.example.bulletin_board_backend.dto.response.util.ApiResponse;
 import org.example.bulletin_board_backend.dto.request.DictionaryEntryRequest;
@@ -20,6 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/v1/admin/dictionaries")
 @RequiredArgsConstructor
 @Tag(name = "Справочники", description = "Управление иерархическими данными (бренды, модели и др.)")
+@SecurityRequirement(name = "bearerAuth")
 public class AdminDictionaryController {
 
     private final DictionaryService service;

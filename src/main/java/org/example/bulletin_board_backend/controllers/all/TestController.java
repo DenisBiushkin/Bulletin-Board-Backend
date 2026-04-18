@@ -27,8 +27,6 @@ public class TestController {
     private final AttributeSchemaService attributeSchemaService;
     private final AttributesValueService attributeValueService;
 
-
-
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> createAttribute(
            @RequestBody List<AttributeValueRequest> attributeValueRequest) {

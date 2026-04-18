@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/public")
+@RequestMapping("/api/v1/public/auth")
 @Tag(name = "Аутентификация", description = "Методы для регистрации, логина и обновления токенов")
 public class AuthController {
 

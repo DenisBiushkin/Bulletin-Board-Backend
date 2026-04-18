@@ -1,6 +1,7 @@
 package org.example.bulletin_board_backend.controllers.admin;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeCreateDto;
 import org.example.bulletin_board_backend.dto.response.entitytypes.EntityTypeDto;
@@ -16,6 +17,7 @@ import java.util.List;
         name = "Технические сущности",
         description = "Администрирование технических доменов (entity_types)"
 )
+@SecurityRequirement(name = "bearerAuth")
 //Смысла в этом контроллера не больше чем в моем существовании
 //Но пока пусть будет
 public class AdminEntityTypeController {
