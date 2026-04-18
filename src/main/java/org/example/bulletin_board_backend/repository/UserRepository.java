@@ -17,4 +17,6 @@ public interface UserRepository extends JpaRepository<UserEntity,Long> {
     public Optional<UserEntity> findById(Long id);
 
     List<UserEntity> getUserEntityByUsername(String username);
+
+    Optional<UserEntity> findByUsername(String username);
 }
