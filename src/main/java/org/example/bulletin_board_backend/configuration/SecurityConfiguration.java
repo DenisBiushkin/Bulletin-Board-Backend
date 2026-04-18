@@ -2,11 +2,14 @@ package org.example.bulletin_board_backend.configuration;
 
 
 
+
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,6 +27,7 @@ import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -38,9 +42,11 @@ public class SecurityConfiguration {
                     .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                     //только для админов
                     .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-
-                    .requestMatchers("/api/v1/public/**").permitAll()
-                    // Все остальные запросы должны быть с токеном
+                    //регистрация
+                    .requestMatchers("/api/v1/auth").permitAll()
+                    //исключение для этого метода
+                    .requestMatchers(HttpMethod.POST, "/api/v1/public/advertisements/search").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
                     .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2

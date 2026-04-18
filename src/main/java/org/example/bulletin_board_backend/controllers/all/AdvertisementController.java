@@ -2,6 +2,7 @@ package org.example.bulletin_board_backend.controllers.all;
 
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
@@ -23,6 +24,7 @@ import org.example.bulletin_board_backend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -38,6 +40,10 @@ import java.util.List;
 @RequestMapping("/api/v1/public/advertisements")
 @Tag(name = "Публичный контроллер объявлений", description = "Позволяет получать/редактировать расширенную информацию")
 @RequiredArgsConstructor
+@ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized, Необходима авторизация (отсутствует или неверный токен)"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Forbidden, недостаточно прав (нужна роль USER или ADMIN)")
+})
 public class AdvertisementController {
 
     private final AdvertisementService  advertisementService;
@@ -87,13 +93,17 @@ public class AdvertisementController {
         return ResponseEntity.ok(ApiResponse.success(list));
     }
     // ---------Операции с файлами-------
-    @PostMapping("/{adId}/files")
+    @PostMapping(
+            path = "/{adId}/files",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE //Swagger показать кнопку загрузки
+    )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Добавление файлов к объявлению", description = "Возращается список files c url")
     public ResponseEntity<ApiResponse<List<FileResponseDto>>> updateAdvertisement(
             @PathVariable("adId") @Min(1) long advertisementId,
-            @RequestParam("files")  List<MultipartFile> files,
+            //для сваггер вместо RequestParam
+            @RequestPart("files")  List<MultipartFile> files,
             @AuthenticationPrincipal Jwt jwt
     ){
         //TODO сомнительно но ОКЭЙ
@@ -103,7 +113,9 @@ public class AdvertisementController {
         return ResponseEntity.ok(ApiResponse.success(filesDto));
     }
 
-    @DeleteMapping("/{adId}/files")
+    @DeleteMapping(
+            path = "/{adId}/files"
+    )
     @Operation(summary = "Удаление всех файлов у объявления", description = "")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
@@ -114,13 +126,16 @@ public class AdvertisementController {
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
-    @PatchMapping("/{adId}/files")
+    @PatchMapping(
+            path = "/{adId}/files",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE //Swagger показать кнопку загрузки
+    )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Частичное обновление файлов у объявления", description = "")
     public ResponseEntity<ApiResponse<AdvertisementDto>> updateAdvertisementFiles(
             @PathVariable("adId") @Min(1) Long advertisementId,
-            @RequestParam("files")  @NotNull List<MultipartFile> files,
+            @RequestPart("files")  @NotNull List<MultipartFile> files,
             @RequestParam("existingFileIds")@NotNull List<Long> existingFileIds,
             @AuthenticationPrincipal Jwt jwt
     ){
