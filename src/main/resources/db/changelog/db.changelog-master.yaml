@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/001-init.yaml
   - include:
       file: db/changelog/002-add-leaf-column-to-categories.yaml
+  - include:
+      file: db/changelog/003-add-fields-keykcloack.yaml

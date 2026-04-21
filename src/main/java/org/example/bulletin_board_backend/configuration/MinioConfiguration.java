@@ -1,8 +1,7 @@
-package org.example.bulletin_board_backend.minio;
+package org.example.bulletin_board_backend.configuration;
 
 
 import io.minio.MinioClient;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bulletin_board_backend.props.MinioProperties;

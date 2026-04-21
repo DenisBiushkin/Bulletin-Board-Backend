@@ -9,7 +9,8 @@ public enum  UserRole implements GrantedAuthority {
 
 
     @Override
-    public @Nullable String getAuthority() {
-        return name();
+    public String getAuthority() {
+        // Добавляем префикс ROLE_, чтобы методы .hasRole("USER") работали корректно
+        return "ROLE_" + name();
     }
 }

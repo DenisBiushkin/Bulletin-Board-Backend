@@ -6,7 +6,12 @@ drop table bulletin_board.users;
 
 create table bulletin_board.users(
     id BIGSERIAL PRIMARY KEY,
+    --TODO навесить индекс
+    keycloak_id  VARCHAR(255) NOT NULL ,
     name VARCHAR(255) NOT NULL,
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    --TODO убрать до прода
     password_hash VARCHAR(255) not null,
     email VARCHAR(64),
     phone VARCHAR(64),

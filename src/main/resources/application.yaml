@@ -30,6 +30,21 @@ spring:
   config:
     import: file:.env[.properties]
 
+  #Resource Server (валидация входящих токенов)
+  security:
+    oauth2:
+      resource server:
+        jwt:
+          issuer-uri: ${KC_SERVER_URL}/realms/${KC_REALM}
+          jwk-set-uri: ${KC_SERVER_URL}/realms/${KC_REALM}/protocol/openid-connect/certs
+
+#Keycloack
+keycloak:
+  server-url: ${KC_SERVER_URL}
+  realm: ${KC_REALM}
+  client-id: ${KC_CLIENT_ID}
+  client-secret: ${KC_CLIENT_SECRET}
+
 
 #        hbm2ddl:
 #          auto: validate

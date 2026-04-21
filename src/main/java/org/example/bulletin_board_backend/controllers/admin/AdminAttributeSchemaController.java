@@ -2,6 +2,8 @@ package org.example.bulletin_board_backend.controllers.admin;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Null;
@@ -20,6 +22,7 @@ import java.util.List;
 @RequestMapping("/api/v1/admin/attributes-schema")
 @Tag(name = "Управление атрибутами",
         description = "API для создания, редактирования и управления атрибутами")
+@SecurityRequirement(name = "bearerAuth")
 public class AdminAttributeSchemaController {
 
     private final AttributeSchemaService attributeSchemaService;

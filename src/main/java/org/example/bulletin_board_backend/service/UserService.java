@@ -71,4 +71,16 @@ public class UserService implements UserDetailsService {
                 .build();
         return userDetails;
     }
+
+    public Long findIdByKeycloakId(String keycloakId) {
+        //TODO должно быть одно значение
+        List<UserEntity> userEntities = userRepository.findByKeycloakId(keycloakId);
+        if (userEntities.isEmpty()){
+            throw new UsernameNotFoundException("User by JWT not found");
+        }
+        var user = userEntities.stream().findFirst()
+                .orElseThrow(() -> new UsernameNotFoundException("User by JWT not found"));
+
+        return user.getId();
+    }
 }
