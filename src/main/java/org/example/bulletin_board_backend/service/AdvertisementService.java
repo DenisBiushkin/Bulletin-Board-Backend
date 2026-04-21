@@ -124,6 +124,23 @@ public class AdvertisementService {
         return new  PagedResponseDto<>(list, meta);
     }
 
+    public List<ListingAdvertisementDto> getListAdvertisementsByIds(
+            List<Long> adIds
+    ){
+        List<AdvertisementEntity> data = advertisementRepository.findAllById(adIds);
+
+        List<ListingAdvertisementDto> list = data.stream().map(advertisementMapper::toListingDto).toList();
+
+        list.stream().peek(
+                listingAdvertisementDto ->
+                        listingAdvertisementDto.setAttributes(
+                                getTopFiveAttributes(listingAdvertisementDto.getId())
+                        )
+        ).toList();
+
+        return list;
+    }
+
     public List<SimpleAttributeValueResponse> getTopFiveAttributes(Long adId) {
         return Optional.ofNullable(attributesValueService.getAttributeValueByAdvertisementId(adId))
                 .orElseGet(Collections::emptyList).stream()
