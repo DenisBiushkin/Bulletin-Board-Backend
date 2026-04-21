@@ -204,6 +204,7 @@ public class AttributeSchemaService {
 //                .collect(Collectors.toList());
 //
 //        return attributeMapper.toResponseList(unassignedAttributes);
+
         return null;
     }
 }
