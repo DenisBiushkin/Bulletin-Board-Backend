@@ -47,6 +47,8 @@ public class SecurityConfiguration {
                     //исключение для этого метода
                     .requestMatchers(HttpMethod.POST, "/api/v1/public/advertisements/search").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/admin/dictionaries**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/admin//api/v1/admin/entity-types**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/public/comments**").permitAll()
 
                     .anyRequest().authenticated()
