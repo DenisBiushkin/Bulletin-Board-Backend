@@ -178,4 +178,12 @@ CREATE TABLE bulletin_board.comments (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE user_favorites (
+id BIGSERIAL PRIMARY KEY,
+user_id BIGINT NOT NULL REFERENCES bulletin_board.users(id) ON DELETE CASCADE,
+advertisement_id BIGINT NOT NULL REFERENCES bulletin_board.advertisements(id) ON DELETE CASCADE,
+added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--чтобы один юзер не лайкал одно объявление дважды
+CONSTRAINT unique_user_advertisement UNIQUE (user_id, advertisement_id)
+);
 
