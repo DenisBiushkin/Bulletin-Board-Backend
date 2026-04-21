@@ -1,0 +1,61 @@
+server:
+  port: 8084
+spring:
+  profiles:
+    active: prod
+  datasource:
+    url: jdbc:postgresql://localhost:5432/education
+    username: postgres
+    password: qwerty
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: bulletin_board
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+    #без этого .env не пашет абсолютно
+  config:
+    import: file:.env[.properties]
+
+  #Resource Server (валидация входящих токенов)
+  security:
+    oauth2:
+      resource server:
+        jwt:
+          issuer-uri: ${KC_SERVER_URL}/realms/${KC_REALM}
+          jwk-set-uri: ${KC_SERVER_URL}/realms/${KC_REALM}/protocol/openid-connect/certs
+
+#Keycloack
+keycloak:
+  server-url: ${KC_SERVER_URL}
+  realm: ${KC_REALM}
+  client-id: ${KC_CLIENT_ID}
+  client-secret: ${KC_CLIENT_SECRET}
+
+
+#        hbm2ddl:
+#          auto: validate
+
+logging:
+  level:
+    #root: INFO
+    com.example.Spring_starter.database.repository.CompanyRepository: INFO
+minio:
+  bucket: ${MINIO_BUCKET}
+  access-key: ${MINIO_ACCESS_KEY}
+  url: ${MINIO_URL}
+  secret-key: ${MINIO_SECRET_KEY}
+

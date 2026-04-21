@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-leaf-column-to-categories
+      author: your_name
+      changes:
+        - addColumn:
+            schemaName: bulletin_board  # Схема здесь
+            tableName: categories        # Имя таблицы здесь
+            columns:
+              - column:
+                  name: leaf
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

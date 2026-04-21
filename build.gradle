@@ -23,15 +23,61 @@ configurations {
 repositories {
     mavenCentral()
 }
+ext {
+    testcontainersVersion = '1.19.8'
+
+}
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    //swagger
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2'
+
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+
+    //test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    //postgres Driver
+    implementation 'org.postgresql:postgresql'
+    //data jpa
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    //spring security
+    implementation "org.springframework.boot:spring-boot-starter-security"
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
+    // Keycloak Admin Client для создания пользователей (регистрации)
+    implementation 'org.keycloak:keycloak-admin-client:26.0.0'
+
+
+    //validation
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Testcontainers для конкретных баз данных
+    testImplementation "org.testcontainers:postgresql:${testcontainersVersion}"
+
+    //Mapstruct
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+    //Minio
+    implementation 'io.minio:minio:8.6.0'
+
+    //liquibase
+    implementation 'org.springframework.boot:spring-boot-starter-liquibase'
+
+    //criteria (надеюсь не ляжет)
+    annotationProcessor("org.hibernate.orm:hibernate-jpamodelgen:7.2.4.Final")
+
+
 }
 
 tasks.named('test') {
+    //будем использовать JUnit5
     useJUnitPlatform()
 }
