@@ -9,7 +9,8 @@ import org.mapstruct.Mapping;
 public interface CommentMapper {
 
     @Mapping(source = "advertisement.id", target = "advertisementId")
-    @Mapping(source = "user.name", target = "authorName")
-    // CreatedAt мапится автоматически, так как имена полей совпадают
+    @Mapping(source = "user.username", target = "authorName")
+    @Mapping(source = "createdAt", target = "createdAt")
+
     CommentResponse toResponse(CommentEntity comment);
 }

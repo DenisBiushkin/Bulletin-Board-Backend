@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
+@Entity
+@Table(name = "user_favorites",schema = "bulletin_board")
 public class UserFavoriteEntity {
 
     @Id
@@ -24,4 +26,11 @@ public class UserFavoriteEntity {
 
     @Column(name = "added_at", insertable = false, updatable = false)
     private LocalDateTime addedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        addedAt = LocalDateTime.now();
+    }
+
+
 }
