@@ -178,7 +178,7 @@ CREATE TABLE bulletin_board.comments (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE user_favorites (
+CREATE TABLE bulletin_board.user_favorites (
 id BIGSERIAL PRIMARY KEY,
 user_id BIGINT NOT NULL REFERENCES bulletin_board.users(id) ON DELETE CASCADE,
 advertisement_id BIGINT NOT NULL REFERENCES bulletin_board.advertisements(id) ON DELETE CASCADE,

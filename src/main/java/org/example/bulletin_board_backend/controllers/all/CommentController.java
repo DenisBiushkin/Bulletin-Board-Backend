@@ -29,6 +29,7 @@ public class CommentController {
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Создать комментарий для объявления", description = "")
     @PostMapping
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<ApiResponse<CommentResponse>> addComment(
             @RequestBody @Valid CommentCreateDto dto,
             @AuthenticationPrincipal Jwt jwt
@@ -53,6 +54,7 @@ public class CommentController {
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Удаление комментария по id", description = "Удалить может только владелец или Admin")
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<ApiResponse<Void>> deleteComment(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
